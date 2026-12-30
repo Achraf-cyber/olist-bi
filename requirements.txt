@@ -1,0 +1,8 @@
+pandas
+scikit-learn
+psycopg[binary]
+matplotlib
+joblib
+jupyter
+nbconvert
+ipykernel

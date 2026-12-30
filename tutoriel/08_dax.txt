@@ -1,0 +1,8 @@
+Revenue       = SUM(fact_sales[price])
+Orders        = DISTINCTCOUNT(fact_sales[order_id])
+Basket        = DIVIDE([Revenue], [Orders])
+Delivered     = CALCULATE([Orders], NOT ISBLANK(fact_sales[late_days]))
+Late orders   = CALCULATE([Orders], fact_sales[late_days] > 0)
+Late rate     = DIVIDE([Late orders], [Delivered])
+Average score = AVERAGEX(SUMMARIZE(fact_sales, fact_sales[order_id], fact_sales[score]), fact_sales[score])
+Late color    = IF([Late rate] <= 0.05, "#006C10", IF([Late rate] <= 0.07, "#B35A00", "#C0392B"))

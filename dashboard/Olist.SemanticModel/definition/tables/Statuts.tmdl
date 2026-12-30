@@ -1,0 +1,28 @@
+table Statuts
+
+	column statut_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: statut_key
+
+	column libelle
+		dataType: string
+		summarizeBy: none
+		sourceColumn: libelle
+
+	column etape
+		dataType: string
+		summarizeBy: none
+		sourceColumn: etape
+
+	partition Statuts = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="dw", Item="dim_statut"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"statut_key", "libelle", "etape"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"statut_key", Int64.Type}, {"libelle", type text}, {"etape", type text}})
+				in
+				    Types

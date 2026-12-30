@@ -1,0 +1,28 @@
+table Clients
+
+	column client_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: client_key
+
+	column customer_unique_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column est_client_fidele
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: est_client_fidele
+
+	partition Clients = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="dw", Item="dim_client"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"client_key", "customer_unique_id", "est_client_fidele"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"client_key", Int64.Type}, {"customer_unique_id", type text}, {"est_client_fidele", type logical}})
+				in
+				    Types

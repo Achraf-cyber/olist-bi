@@ -1,0 +1,33 @@
+table Vendeurs
+
+	column vendeur_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: vendeur_key
+
+	column seller_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column ville
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ville
+
+	column etat
+		dataType: string
+		summarizeBy: none
+		sourceColumn: etat
+
+	partition Vendeurs = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="dw", Item="dim_vendeur"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"vendeur_key", "seller_id", "ville", "etat"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"vendeur_key", Int64.Type}, {"seller_id", type text}, {"ville", type text}, {"etat", type text}})
+				in
+				    Types

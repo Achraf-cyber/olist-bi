@@ -1,0 +1,34 @@
+table Scores
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column probabilite
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: probabilite
+
+	column classe_predite
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: classe_predite
+
+	column date_calcul
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		summarizeBy: none
+		sourceColumn: date_calcul
+
+	partition Scores = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="dw", Item="score_mecontentement"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"order_id", "probabilite", "classe_predite", "date_calcul"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"order_id", type text}, {"probabilite", type number}, {"classe_predite", Int64.Type}, {"date_calcul", type datetime}})
+				in
+				    Types

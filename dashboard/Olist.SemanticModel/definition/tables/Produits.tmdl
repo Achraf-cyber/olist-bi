@@ -1,0 +1,28 @@
+table Produits
+
+	column produit_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: produit_key
+
+	column product_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column categorie_en
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categorie_en
+
+	partition Produits = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="dw", Item="dim_produit"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"produit_key", "product_id", "categorie_en"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"produit_key", Int64.Type}, {"product_id", type text}, {"categorie_en", type text}})
+				in
+				    Types

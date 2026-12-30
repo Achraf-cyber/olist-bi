@@ -1,0 +1,20 @@
+# Simplified version of the project, for learning. Some results differ slightly from the report.
+# WARNING: 01_create.sql deletes the schemas src, staging and dw of the database it runs on.
+# If the full project is already in a database named olist, use another name here (for example olist_tuto,
+# also in $env:PGDATABASE for 07_model.py). To start again, rerun everything from 01_create.sql.
+# Run in PowerShell, from the project folder
+$env:Path += ";C:\Program Files\PostgreSQL\18\bin"
+$env:PGCLIENTENCODING = "UTF8"
+$env:PGPASSWORD = "the password you chose at installation"
+
+createdb -U postgres olist
+psql -U postgres -d olist -f tutoriel/01_create.sql
+psql -U postgres -d olist -f tutoriel/02_load.sql
+psql -U postgres -d olist -f tutoriel/03_quality.sql
+psql -U postgres -d olist -f tutoriel/04_etl.sql
+psql -U postgres -d olist -f tutoriel/05_proof.sql
+psql -U postgres -d olist -f tutoriel/06_analysis.sql
+
+python -m venv .venv
+.venv\Scripts\pip install pandas scikit-learn "psycopg[binary]" jupyter
+.venv\Scripts\python tutoriel/07_model.py

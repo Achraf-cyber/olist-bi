@@ -1,0 +1,10 @@
+-- STEP 2. Copy the CSV files into src (run psql from the project folder)
+\copy src.orders      FROM 'data/raw/olist_orders_dataset.csv'               WITH (FORMAT csv, HEADER)
+\copy src.items       FROM 'data/raw/olist_order_items_dataset.csv'          WITH (FORMAT csv, HEADER)
+\copy src.payments    FROM 'data/raw/olist_order_payments_dataset.csv'       WITH (FORMAT csv, HEADER)
+\copy src.reviews     FROM 'data/raw/olist_order_reviews_dataset.csv'        WITH (FORMAT csv, HEADER)
+\copy src.customers   FROM 'data/raw/olist_customers_dataset.csv'            WITH (FORMAT csv, HEADER)
+\copy src.sellers     FROM 'data/raw/olist_sellers_dataset.csv'              WITH (FORMAT csv, HEADER)
+\copy src.products    FROM 'data/raw/olist_products_dataset.csv'             WITH (FORMAT csv, HEADER)
+\copy src.translation FROM 'data/raw/product_category_name_translation.csv'  WITH (FORMAT csv, HEADER)
+ANALYZE;

@@ -1,0 +1,48 @@
+table Geographie
+
+	column geo_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: geo_key
+
+	column ville
+		dataType: string
+		summarizeBy: none
+		sourceColumn: ville
+
+	column etat
+		dataType: string
+		summarizeBy: none
+		sourceColumn: etat
+
+	column nom_etat
+		dataType: string
+		summarizeBy: none
+		sourceColumn: nom_etat
+
+	column region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region
+
+	column latitude
+		dataType: double
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		summarizeBy: none
+		sourceColumn: longitude
+
+	partition Geographie = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="dw", Item="dim_geographie"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"geo_key", "ville", "etat", "nom_etat", "region", "latitude", "longitude"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"geo_key", Int64.Type}, {"ville", type text}, {"etat", type text}, {"nom_etat", type text}, {"region", type text}, {"latitude", type number}, {"longitude", type number}})
+				in
+				    Types

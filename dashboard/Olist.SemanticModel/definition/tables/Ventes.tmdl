@@ -1,0 +1,187 @@
+table Ventes
+
+	measure CA = SUM(Ventes[prix])
+		formatString: #,0.00" R$"
+
+	measure 'Nb commandes' = DISTINCTCOUNT(Ventes[order_id])
+		formatString: #,0
+
+	measure 'Panier moyen' = DIVIDE([CA], [Nb commandes])
+		formatString: #,0.00" R$"
+
+	measure 'Commandes livrées' = CALCULATE([Nb commandes], KEEPFILTERS(Ventes[est_livree] = TRUE()))
+		formatString: #,0
+
+	measure 'Commandes en retard' = CALCULATE([Nb commandes], KEEPFILTERS(Ventes[est_en_retard] = TRUE()))
+		formatString: #,0
+
+	measure 'Taux de retard' = DIVIDE([Commandes en retard] + 0, [Commandes livrées])
+		formatString: 0.0%
+
+	measure 'Commandes notées' = CALCULATE([Nb commandes], KEEPFILTERS(NOT ISBLANK(Ventes[note])))
+		formatString: #,0
+
+	measure 'Note moyenne' = AVERAGEX(SUMMARIZE(Ventes, Ventes[order_id], Ventes[note]), Ventes[note])
+		formatString: 0.00
+
+	measure 'Part de mécontents' = DIVIDE(CALCULATE([Nb commandes], KEEPFILTERS(Ventes[note] <= 2), KEEPFILTERS(NOT ISBLANK(Ventes[note]))) + 0, [Commandes notées])
+		formatString: 0.0%
+
+	measure 'Délai moyen (j)' = AVERAGEX(SUMMARIZE(Ventes, Ventes[order_id], Ventes[delai_livraison_jours]), Ventes[delai_livraison_jours])
+		formatString: 0.00
+
+	measure 'Mois actifs' = COUNTROWS(FILTER(VALUES(Dates[annee_mois]), [Nb commandes] >= 100))
+		formatString: #,0
+
+	measure 'Cible CA' = 900000 * [Mois actifs]
+		formatString: #,0.00" R$"
+
+	measure 'Vendeur à surveiller' = IF([Nb commandes] >= 20 && NOT ISBLANK([Note moyenne]) && [Note moyenne] < 3, 1, 0)
+		formatString: #,0
+
+	measure 'Commandes au score calculé' = COUNTROWS(FILTER(Scores, NOT ISBLANK(CALCULATE([Nb commandes]))))
+		formatString: #,0
+
+	measure 'Commandes à risque' = COUNTROWS(FILTER(Scores, Scores[classe_predite] = 1 && NOT ISBLANK(CALCULATE([Nb commandes])))) + 0
+		formatString: #,0
+
+	measure 'Part à risque' = DIVIDE([Commandes à risque], [Commandes au score calculé])
+		formatString: 0.0%
+
+	measure 'Catégories de la commande' = CONCATENATEX(FILTER(VALUES(Produits[categorie_en]), NOT ISBLANK([CA])), Produits[categorie_en], ", ")
+
+	measure 'Retard de la commande (j)' = MAX(Ventes[retard_jours])
+		formatString: #,0
+
+	measure 'Note reçue' = MAX(Ventes[note])
+		formatString: #,0
+
+	measure 'Couleur CA' = SWITCH(TRUE(), [CA] >= [Cible CA], "#006c10", [CA] >= 0.9 * [Cible CA], "#b35a00", "#dc3c3d")
+
+	measure 'Alerte CA' = SWITCH(TRUE(), [CA] >= [Cible CA], "✔ Atteint", [CA] >= 0.9 * [Cible CA], "▲ À surveiller", "✖ Alerte") & " · cible " & FORMAT([Cible CA] / 1000000, "0.0") & " M R$"
+
+	measure 'Couleur panier' = SWITCH(TRUE(), [Panier moyen] >= 140, "#006c10", [Panier moyen] >= 130, "#b35a00", "#dc3c3d")
+
+	measure 'Alerte panier' = SWITCH(TRUE(), [Panier moyen] >= 140, "✔ Atteint", [Panier moyen] >= 130, "▲ À surveiller", "✖ Alerte") & " · cible ≥ 140 R$"
+
+	measure 'Couleur retard' = SWITCH(TRUE(), [Taux de retard] <= 0.05, "#006c10", [Taux de retard] <= 0.07, "#b35a00", "#dc3c3d")
+
+	measure 'Alerte retard' = SWITCH(TRUE(), [Taux de retard] <= 0.05, "✔ Atteint", [Taux de retard] <= 0.07, "▲ À surveiller", "✖ Alerte") & " · cible ≤ 5 %"
+
+	measure 'Couleur note' = SWITCH(TRUE(), [Note moyenne] >= 4.2, "#006c10", [Note moyenne] >= 4, "#b35a00", "#dc3c3d")
+
+	measure 'Alerte note' = SWITCH(TRUE(), [Note moyenne] >= 4.2, "✔ Atteint", [Note moyenne] >= 4, "▲ À surveiller", "✖ Alerte") & " · cible ≥ 4,2"
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_item_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column date_achat_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_achat_key
+
+	column date_livraison_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_livraison_key
+
+	column date_estimee_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: date_estimee_key
+
+	column client_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: client_key
+
+	column vendeur_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: vendeur_key
+
+	column produit_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: produit_key
+
+	column geo_client_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: geo_client_key
+
+	column statut_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: statut_key
+
+	column prix
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: prix
+
+	column frais_port
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: frais_port
+
+	column delai_livraison_jours
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delai_livraison_jours
+
+	column retard_jours
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: retard_jours
+
+	column est_livree
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: est_livree
+
+	column est_en_retard
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: est_en_retard
+
+	column note
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: note
+
+	column tranche_retard = SWITCH(TRUE(), ISBLANK(Ventes[retard_jours]), "Non livrée", Ventes[retard_jours] <= 0, "À temps", Ventes[retard_jours] <= 3, "1 à 3 j", Ventes[retard_jours] <= 7, "4 à 7 j", "> 7 j")
+		dataType: string
+		summarizeBy: none
+		sortByColumn: tranche_ordre
+
+	column tranche_ordre = SWITCH(TRUE(), ISBLANK(Ventes[retard_jours]), 9, Ventes[retard_jours] <= 0, 0, Ventes[retard_jours] <= 3, 1, Ventes[retard_jours] <= 7, 2, 3)
+		dataType: int64
+		isHidden
+		summarizeBy: none
+
+	partition Ventes = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Serveur, Base),
+				    Donnees = Source{[Schema="dw", Item="fait_ventes"]}[Data],
+				    Colonnes = Table.SelectColumns(Donnees, {"order_id", "order_item_id", "date_achat_key", "date_livraison_key", "date_estimee_key", "client_key", "vendeur_key", "produit_key", "geo_client_key", "statut_key", "prix", "frais_port", "delai_livraison_jours", "retard_jours", "est_livree", "est_en_retard", "note"}),
+				    Types = Table.TransformColumnTypes(Colonnes, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"date_achat_key", Int64.Type}, {"date_livraison_key", Int64.Type}, {"date_estimee_key", Int64.Type}, {"client_key", Int64.Type}, {"vendeur_key", Int64.Type}, {"produit_key", Int64.Type}, {"geo_client_key", Int64.Type}, {"statut_key", Int64.Type}, {"prix", Currency.Type}, {"frais_port", Currency.Type}, {"delai_livraison_jours", Int64.Type}, {"retard_jours", Int64.Type}, {"est_livree", type logical}, {"est_en_retard", type logical}, {"note", Int64.Type}})
+				in
+				    Types

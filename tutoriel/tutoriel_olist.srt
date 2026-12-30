@@ -1,0 +1,1320 @@
+1
+00:00:00,250 --> 00:00:01,005
+Welcome.
+
+2
+00:00:01,005 --> 00:00:05,857
+In this video, you will learn how to build the whole Olist project by yourself, from
+
+3
+00:00:05,857 --> 00:00:08,445
+an empty folder to the final presentation.
+
+4
+00:00:08,445 --> 00:00:12,057
+We go one step at a time, and I explain why we do each thing.
+
+5
+00:00:12,850 --> 00:00:14,413
+Here is the full path.
+
+6
+00:00:14,413 --> 00:00:19,213
+We take raw files, load them into a database, clean them, and organise them in a
+
+7
+00:00:19,213 --> 00:00:20,106
+warehouse.
+
+8
+00:00:20,106 --> 00:00:24,739
+Then we ask questions, build a dashboard, and train a small prediction model.
+
+9
+00:00:25,550 --> 00:00:27,964
+The best way to use this video is simple.
+
+10
+00:00:27,964 --> 00:00:32,227
+Pause it, type the code yourself, run it, and compare your numbers with mine.
+
+11
+00:00:32,227 --> 00:00:36,336
+All the code is in the folder called tutoriel, so you can check your work.
+
+12
+00:00:39,150 --> 00:00:40,860
+You need four free tools.
+
+13
+00:00:40,860 --> 00:00:42,184
+First, PostgreSQL.
+
+14
+00:00:42,184 --> 00:00:43,673
+This is the database.
+
+15
+00:00:43,673 --> 00:00:46,652
+During the installation, it asks for a password.
+
+16
+00:00:46,652 --> 00:00:49,796
+Write it down, because you will need it every time.
+
+17
+00:00:50,550 --> 00:00:53,101
+Second, Python, for the prediction model.
+
+18
+00:00:53,101 --> 00:00:57,063
+During the installation, tick the box that adds Python to the path.
+
+19
+00:00:57,850 --> 00:01:00,539
+Third, Power BI Desktop, for the dashboard.
+
+20
+00:01:00,539 --> 00:01:03,063
+You can get it from the Microsoft Store.
+
+21
+00:01:03,850 --> 00:01:06,564
+And fourth, draw.io, to draw the schema.
+
+22
+00:01:06,564 --> 00:01:08,924
+It works directly in your browser.
+
+23
+00:01:09,750 --> 00:01:10,799
+Now the data.
+
+24
+00:01:10,799 --> 00:01:15,159
+Go to Kaggle and search for Brazilian E-commerce Public Dataset by Olist.
+
+25
+00:01:15,159 --> 00:01:16,704
+Download the zip file.
+
+26
+00:01:17,550 --> 00:01:19,373
+Create a project folder.
+
+27
+00:01:19,373 --> 00:01:24,296
+Inside it, create a folder named data, and inside data, a folder named raw.
+
+28
+00:01:24,296 --> 00:01:26,362
+Extract all the files there.
+
+29
+00:01:27,150 --> 00:01:29,710
+Open PowerShell in your project folder.
+
+30
+00:01:29,710 --> 00:01:33,919
+This first line tells Windows where to find the PostgreSQL commands.
+
+31
+00:01:34,750 --> 00:01:37,023
+This line is important on Windows.
+
+32
+00:01:37,023 --> 00:01:39,239
+It says that our files use UTF-8.
+
+33
+00:01:39,239 --> 00:01:42,819
+Without it, the Portuguese accents can break the loading.
+
+34
+00:01:43,650 --> 00:01:45,508
+Here, put your own password.
+
+35
+00:01:46,350 --> 00:01:49,824
+And this command creates an empty database, called olist.
+
+36
+00:01:49,824 --> 00:01:51,424
+Your workshop is ready.
+
+37
+00:01:54,250 --> 00:01:56,524
+Before writing code, look at the files.
+
+38
+00:01:56,524 --> 00:01:58,496
+The most important one is orders.
+
+39
+00:01:58,496 --> 00:02:01,831
+It has one row per order, with the status and all the dates.
+
+40
+00:02:02,650 --> 00:02:03,519
+Then items.
+
+41
+00:02:03,519 --> 00:02:07,098
+If you buy three products in one order, you get three rows here.
+
+42
+00:02:07,098 --> 00:02:10,881
+This is where the price is, so this is where the revenue comes from.
+
+43
+00:02:11,650 --> 00:02:16,623
+The other files describe the payments, the reviews, the customers, the sellers and
+
+44
+00:02:16,623 --> 00:02:17,696
+the products.
+
+45
+00:02:17,696 --> 00:02:21,426
+They are linked by identifiers, like order ID or product ID.
+
+46
+00:02:22,250 --> 00:02:26,426
+This data has four traps, and your teacher expects you to find them.
+
+47
+00:02:26,426 --> 00:02:26,990
+One.
+
+48
+00:02:26,990 --> 00:02:29,529
+The customer ID changes at every order.
+
+49
+00:02:29,529 --> 00:02:32,745
+To recognise a real person, use customer unique ID.
+
+50
+00:02:33,550 --> 00:02:34,072
+Two.
+
+51
+00:02:34,072 --> 00:02:38,670
+One order can have several items, several payments, and sometimes several reviews.
+
+52
+00:02:38,670 --> 00:02:42,118
+If you join them carelessly, you count the same money twice.
+
+53
+00:02:42,950 --> 00:02:43,553
+Three.
+
+54
+00:02:43,553 --> 00:02:47,873
+Some delivery dates are empty, because the order was cancelled or never arrived.
+
+55
+00:02:48,650 --> 00:02:49,282
+Four.
+
+56
+00:02:49,282 --> 00:02:52,957
+Some products have no category, or no English translation.
+
+57
+00:02:55,750 --> 00:02:58,179
+The first design question is always the same.
+
+58
+00:02:58,179 --> 00:03:00,369
+What does one row of my main table mean?
+
+59
+00:03:00,369 --> 00:03:01,845
+This is called the grain.
+
+60
+00:03:02,650 --> 00:03:04,025
+You have two choices.
+
+61
+00:03:04,025 --> 00:03:05,757
+One row per order is simple.
+
+62
+00:03:05,757 --> 00:03:09,474
+But one order can mix toys and perfume, from two different sellers.
+
+63
+00:03:09,474 --> 00:03:13,192
+So you could not calculate the revenue per category, or per seller.
+
+64
+00:03:13,950 --> 00:03:15,800
+So we choose one row per item.
+
+65
+00:03:15,800 --> 00:03:19,552
+This is the most detailed level, and it answers all four questions.
+
+66
+00:03:19,552 --> 00:03:21,659
+Write this sentence in your report.
+
+67
+00:03:21,659 --> 00:03:24,074
+One row represents one item of one order.
+
+68
+00:03:24,850 --> 00:03:26,262
+Now draw the star.
+
+69
+00:03:26,262 --> 00:03:29,439
+In the centre, put the fact table, called sales.
+
+70
+00:03:29,439 --> 00:03:31,852
+It contains the numbers we measure:
+
+71
+00:03:31,852 --> 00:03:35,264
+price, freight, delivery time, days late, and score.
+
+72
+00:03:36,050 --> 00:03:37,991
+Around it, put the dimensions.
+
+73
+00:03:37,991 --> 00:03:39,877
+They answer simple questions.
+
+74
+00:03:39,877 --> 00:03:40,470
+When?
+
+75
+00:03:40,470 --> 00:03:41,387
+Who bought?
+
+76
+00:03:41,387 --> 00:03:42,196
+Who sold?
+
+77
+00:03:42,196 --> 00:03:43,220
+What product?
+
+78
+00:03:43,220 --> 00:03:43,867
+Where?
+
+79
+00:03:43,867 --> 00:03:45,268
+And in which status?
+
+80
+00:03:46,050 --> 00:03:47,917
+The date is used three times:
+
+81
+00:03:47,917 --> 00:03:50,530
+purchase, delivery, and estimated delivery.
+
+82
+00:03:50,530 --> 00:03:52,450
+We do not create three tables.
+
+83
+00:03:52,450 --> 00:03:55,810
+We keep one date table, and three keys in the fact table.
+
+84
+00:03:55,810 --> 00:03:58,264
+This is called a role playing dimension.
+
+85
+00:03:59,050 --> 00:04:00,501
+One last theory point.
+
+86
+00:04:00,501 --> 00:04:02,264
+Can you add up each measure?
+
+87
+00:04:02,264 --> 00:04:03,767
+Price and freight, yes.
+
+88
+00:04:03,767 --> 00:04:06,618
+You can sum them by month, by state, by anything.
+
+89
+00:04:06,618 --> 00:04:07,862
+They are additive.
+
+90
+00:04:08,650 --> 00:04:10,809
+But a sum of scores means nothing.
+
+91
+00:04:10,809 --> 00:04:12,212
+You need an average.
+
+92
+00:04:12,212 --> 00:04:14,478
+So days and scores are non-additive.
+
+93
+00:04:15,250 --> 00:04:19,946
+And a rate must always be recalculated, as one sum divided by another sum.
+
+94
+00:04:19,946 --> 00:04:22,646
+Never take the average of several rates.
+
+95
+00:04:25,450 --> 00:04:27,446
+Let us write the first script.
+
+96
+00:04:27,446 --> 00:04:29,109
+We create three schemas.
+
+97
+00:04:29,109 --> 00:04:31,050
+Think of them as three rooms.
+
+98
+00:04:31,050 --> 00:04:32,879
+src receives the raw files.
+
+99
+00:04:32,879 --> 00:04:35,374
+Staging is the kitchen, where we clean.
+
+100
+00:04:35,374 --> 00:04:38,035
+And dw is the warehouse, the clean result.
+
+101
+00:04:38,850 --> 00:04:43,173
+Then, one raw table per file, with the same columns in the same order.
+
+102
+00:04:43,173 --> 00:04:46,188
+Notice that everything is text, even the dates.
+
+103
+00:04:46,188 --> 00:04:46,757
+Why?
+
+104
+00:04:46,757 --> 00:04:51,876
+Because a badly written value will still load, and we can reject it later, properly.
+
+105
+00:04:52,650 --> 00:04:54,020
+Now the dimensions.
+
+106
+00:04:54,020 --> 00:04:55,281
+Look at this one.
+
+107
+00:04:55,281 --> 00:04:57,034
+It starts with seller key.
+
+108
+00:04:57,034 --> 00:04:58,679
+This is a surrogate key:
+
+109
+00:04:58,679 --> 00:05:02,624
+a simple number that the database creates for us, one, two, three.
+
+110
+00:05:02,624 --> 00:05:06,570
+After it comes the original identifier, and then the descriptions.
+
+111
+00:05:07,350 --> 00:05:10,117
+The date dimension is a calendar, with one row per day.
+
+112
+00:05:10,117 --> 00:05:12,203
+The key is the date written as a number.
+
+113
+00:05:13,050 --> 00:05:14,673
+And here is the fact table.
+
+114
+00:05:14,673 --> 00:05:17,822
+I write the grain as a comment, so that nobody forgets it.
+
+115
+00:05:18,650 --> 00:05:20,916
+These are the keys to the dimensions.
+
+116
+00:05:20,916 --> 00:05:22,918
+You can see the three date keys.
+
+117
+00:05:22,918 --> 00:05:27,450
+The word references means that PostgreSQL will refuse a key that does not exist.
+
+118
+00:05:28,250 --> 00:05:29,418
+Then the measures.
+
+119
+00:05:29,418 --> 00:05:33,798
+Delivery days, late days and score belong to the order, so they are repeated on each
+
+120
+00:05:33,798 --> 00:05:34,333
+item.
+
+121
+00:05:34,333 --> 00:05:35,307
+Remember that.
+
+122
+00:05:35,307 --> 00:05:36,621
+We will need it soon.
+
+123
+00:05:37,450 --> 00:05:40,158
+Save the file, then run it with this command.
+
+124
+00:05:40,158 --> 00:05:42,814
+psql reads the file, and creates everything.
+
+125
+00:05:45,650 --> 00:05:48,666
+The second script copies each file into its table.
+
+126
+00:05:48,666 --> 00:05:50,767
+Backslash copy is a psql command.
+
+127
+00:05:50,767 --> 00:05:54,915
+Header means that the first line of the file contains the column names.
+
+128
+00:05:55,750 --> 00:05:57,465
+There is one line per file.
+
+129
+00:05:57,465 --> 00:05:58,400
+That is all.
+
+130
+00:05:58,400 --> 00:06:01,985
+Run it from your project folder, because the paths start there.
+
+131
+00:06:02,750 --> 00:06:05,031
+Before cleaning, measure the problems.
+
+132
+00:06:05,031 --> 00:06:09,541
+We count the orders without a delivery date, and the products without a category.
+
+133
+00:06:09,541 --> 00:06:10,889
+IS NULL means empty.
+
+134
+00:06:11,650 --> 00:06:16,392
+To find orders with several reviews, group the reviews by order, and keep the groups
+
+135
+00:06:16,392 --> 00:06:17,919
+with more than one row.
+
+136
+00:06:18,750 --> 00:06:20,894
+The last check compares two totals:
+
+137
+00:06:20,894 --> 00:06:24,085
+what the customer should pay, and what was really paid.
+
+138
+00:06:24,085 --> 00:06:27,066
+We calculate each total separately, then join them.
+
+139
+00:06:27,066 --> 00:06:29,106
+This avoids counting money twice.
+
+140
+00:06:29,950 --> 00:06:31,486
+Here are the results.
+
+141
+00:06:31,486 --> 00:06:34,785
+For each problem, write three things in your report:
+
+142
+00:06:34,785 --> 00:06:37,345
+the problem, the number, and your rule.
+
+143
+00:06:37,345 --> 00:06:41,839
+For example, 547 orders have several reviews, and we keep the latest one.
+
+144
+00:06:44,650 --> 00:06:46,969
+This is the heart of the project.
+
+145
+00:06:46,969 --> 00:06:48,634
+First, the dimensions.
+
+146
+00:06:48,634 --> 00:06:52,083
+Generate series creates every day from 2016 to 2018.
+
+147
+00:06:52,083 --> 00:06:54,402
+We never type a calendar by hand.
+
+148
+00:06:55,250 --> 00:06:58,772
+For customers, select distinct keeps each real person once.
+
+149
+00:06:58,772 --> 00:07:01,643
+We do the same for the cities and the statuses.
+
+150
+00:07:01,643 --> 00:07:03,865
+The keys are created automatically.
+
+151
+00:07:04,650 --> 00:07:06,542
+For products, look at coalesce.
+
+152
+00:07:06,542 --> 00:07:09,047
+It takes the first value that is not empty.
+
+153
+00:07:09,047 --> 00:07:13,496
+So we try the English name, then the Portuguese name, and if both are missing, we
+
+154
+00:07:13,496 --> 00:07:14,518
+write unknown.
+
+155
+00:07:15,350 --> 00:07:17,014
+Next, one review per order.
+
+156
+00:07:17,014 --> 00:07:19,989
+Row number gives a rank to the reviews of each order.
+
+157
+00:07:19,989 --> 00:07:22,006
+The latest answer gets number one.
+
+158
+00:07:22,006 --> 00:07:23,065
+Why the latest?
+
+159
+00:07:23,065 --> 00:07:25,787
+Because it is the final opinion of the customer.
+
+160
+00:07:26,550 --> 00:07:28,251
+The others are not deleted.
+
+161
+00:07:28,251 --> 00:07:31,137
+We put them in the rejects table, with the reason.
+
+162
+00:07:31,137 --> 00:07:32,889
+Nothing disappears silently.
+
+163
+00:07:33,650 --> 00:07:34,686
+Now the items.
+
+164
+00:07:34,686 --> 00:07:39,350
+We check that the order, the product and the seller all exist, and that the price is
+
+165
+00:07:39,350 --> 00:07:40,127
+positive.
+
+166
+00:07:40,127 --> 00:07:42,096
+A valid row has an empty reason.
+
+167
+00:07:42,096 --> 00:07:44,169
+An invalid row has an explanation.
+
+168
+00:07:44,950 --> 00:07:46,758
+And now, the big insert.
+
+169
+00:07:46,758 --> 00:07:49,289
+It looks long, but the idea is easy.
+
+170
+00:07:49,289 --> 00:07:54,412
+We take each valid item, and we replace the long identifiers by our short keys.
+
+171
+00:07:55,250 --> 00:07:57,169
+Here we calculate two numbers.
+
+172
+00:07:57,169 --> 00:08:00,634
+Delivery days is the delivery date minus the purchase date.
+
+173
+00:08:00,634 --> 00:08:03,886
+Late days is the delivery date minus the promised date.
+
+174
+00:08:03,886 --> 00:08:05,752
+A positive number means late.
+
+175
+00:08:05,752 --> 00:08:08,044
+We only do this for delivered orders.
+
+176
+00:08:08,850 --> 00:08:10,633
+Each join finds one key.
+
+177
+00:08:10,633 --> 00:08:15,386
+The customer, the city, the seller, the product, the status, and the date.
+
+178
+00:08:16,150 --> 00:08:17,303
+Be careful here.
+
+179
+00:08:17,303 --> 00:08:20,501
+For the delivery date and the review, we use left join.
+
+180
+00:08:20,501 --> 00:08:25,010
+A normal join would delete the orders that have no delivery or no review, and we
+
+181
+00:08:25,010 --> 00:08:26,320
+would lose revenue.
+
+182
+00:08:27,150 --> 00:08:29,841
+Finally, a view with one row per order.
+
+183
+00:08:29,841 --> 00:08:31,934
+Remember the repeated scores?
+
+184
+00:08:31,934 --> 00:08:34,985
+If we average them on the items, we get 4.03.
+
+185
+00:08:34,985 --> 00:08:38,154
+With this view, we get 4.10, the correct value.
+
+186
+00:08:38,154 --> 00:08:41,384
+This is the most common mistake in this project.
+
+187
+00:08:42,150 --> 00:08:44,500
+Now prove that your work is correct.
+
+188
+00:08:44,500 --> 00:08:47,746
+Rows read must equal rows loaded plus rows rejected.
+
+189
+00:08:48,550 --> 00:08:52,254
+And the revenue in the warehouse must equal the revenue in the source file.
+
+190
+00:08:53,050 --> 00:08:54,251
+And it works.
+
+191
+00:08:54,251 --> 00:08:58,107
+112 thousand 650 rows read, and the same number loaded.
+
+192
+00:08:58,107 --> 00:09:02,469
+The revenue is 13.59 million on both sides, with no difference.
+
+193
+00:09:02,469 --> 00:09:06,262
+If your numbers are different, check your joins first.
+
+194
+00:09:09,050 --> 00:09:10,668
+Question one, the sales.
+
+195
+00:09:10,668 --> 00:09:13,364
+First, calculate the revenue for each month.
+
+196
+00:09:13,364 --> 00:09:17,247
+We count distinct orders, because one order can have several rows.
+
+197
+00:09:18,050 --> 00:09:22,230
+Lag reads the value of the previous row, so here, the previous month.
+
+198
+00:09:22,230 --> 00:09:24,459
+It gives us the change in percent.
+
+199
+00:09:25,250 --> 00:09:27,856
+To get subtotals, use group by rollup.
+
+200
+00:09:27,856 --> 00:09:31,113
+It adds one total per state, and one grand total.
+
+201
+00:09:31,950 --> 00:09:33,418
+Question two, delivery.
+
+202
+00:09:33,418 --> 00:09:37,671
+The late rate is the number of late orders, divided by the number of delivered
+
+203
+00:09:37,671 --> 00:09:38,329
+orders.
+
+204
+00:09:38,329 --> 00:09:41,215
+Filter counts only the rows that match a condition.
+
+205
+00:09:42,050 --> 00:09:44,336
+We use the view, one row per order.
+
+206
+00:09:44,336 --> 00:09:48,517
+The worst state is Alagoas, with more than 21 percent of late orders.
+
+207
+00:09:49,350 --> 00:09:51,512
+Question three, satisfaction.
+
+208
+00:09:51,512 --> 00:09:54,167
+Case when puts each order in a group:
+
+209
+00:09:54,167 --> 00:09:56,885
+on time, 1 to 3 days, 4 to 7, or more.
+
+210
+00:09:57,650 --> 00:09:59,496
+The result is very clear.
+
+211
+00:09:59,496 --> 00:10:04,794
+The score falls from 4.29 when the order is on time, to 1.70 when it is more than a
+
+212
+00:10:04,794 --> 00:10:05,747
+week late.
+
+213
+00:10:05,747 --> 00:10:09,914
+In your report, say that late orders and bad scores go together.
+
+214
+00:10:09,914 --> 00:10:13,486
+It is a strong link, but not a perfect proof of cause.
+
+215
+00:10:14,250 --> 00:10:15,912
+Question four, the sellers.
+
+216
+00:10:15,912 --> 00:10:17,322
+Rank gives a position.
+
+217
+00:10:17,322 --> 00:10:21,100
+Partition by state means that the ranking starts again in each state.
+
+218
+00:10:21,850 --> 00:10:25,835
+To find problem sellers, keep one line per order with select distinct.
+
+219
+00:10:25,835 --> 00:10:30,030
+Then having keeps the sellers with at least 20 orders and a score below 3.
+
+220
+00:10:30,030 --> 00:10:31,498
+You should find seven.
+
+221
+00:10:32,250 --> 00:10:34,991
+Two last queries prepare your recommendations.
+
+222
+00:10:34,991 --> 00:10:38,628
+This one compares Rio in the high season with the other months.
+
+223
+00:10:38,628 --> 00:10:41,316
+You get 26 percent of late orders, against 4.
+
+224
+00:10:41,316 --> 00:10:46,008
+The next query in the file gives the share of revenue of the seven problem sellers.
+
+225
+00:10:48,850 --> 00:10:50,639
+Open Power BI Desktop.
+
+226
+00:10:50,639 --> 00:10:56,071
+In the Home tab, click Get data, then More, and search for PostgreSQL database.
+
+227
+00:10:56,850 --> 00:10:58,816
+For the server, write localhost.
+
+228
+00:10:58,816 --> 00:11:00,678
+For the database, write olist.
+
+229
+00:11:00,678 --> 00:11:02,074
+Keep the import mode.
+
+230
+00:11:02,850 --> 00:11:06,886
+Then choose Database, and enter the user postgres with your password.
+
+231
+00:11:06,886 --> 00:11:10,114
+If it says that encryption is not supported, click OK.
+
+232
+00:11:10,114 --> 00:11:12,428
+The database is on your own computer.
+
+233
+00:11:13,250 --> 00:11:17,507
+Select only the tables that start with dw, and click Load.
+
+234
+00:11:17,507 --> 00:11:20,367
+Rename them, to remove the dw prefix.
+
+235
+00:11:21,150 --> 00:11:24,088
+Then open the Model view, the third icon on the left.
+
+236
+00:11:24,088 --> 00:11:27,375
+Each dimension must be linked to the sales table by its key.
+
+237
+00:11:27,375 --> 00:11:29,914
+For the dates, keep the purchase date active.
+
+238
+00:11:29,914 --> 00:11:31,657
+The two others stay inactive.
+
+239
+00:11:32,450 --> 00:11:33,812
+Now create measures.
+
+240
+00:11:33,812 --> 00:11:36,744
+Click New measure, and type one formula at a time.
+
+241
+00:11:36,744 --> 00:11:37,949
+Revenue is a sum.
+
+242
+00:11:37,949 --> 00:11:39,677
+Orders is a distinct count.
+
+243
+00:11:39,677 --> 00:11:42,086
+And the basket divides one by the other.
+
+244
+00:11:42,850 --> 00:11:47,362
+For the late rate, count the late orders, count the delivered orders, and divide.
+
+245
+00:11:47,362 --> 00:11:49,073
+Always a ratio of two sums.
+
+246
+00:11:49,850 --> 00:11:54,152
+For the score, summarize builds one row per order before the average.
+
+247
+00:11:54,152 --> 00:11:56,561
+It is the same idea as our SQL view.
+
+248
+00:11:57,350 --> 00:11:59,337
+And this one returns a colour:
+
+249
+00:11:59,337 --> 00:12:00,827
+green, orange or red.
+
+250
+00:12:00,827 --> 00:12:05,628
+Use it in the format options of the card, with the fx button, to create an alert.
+
+251
+00:12:06,450 --> 00:12:08,347
+The first page is for the managers.
+
+252
+00:12:08,347 --> 00:12:10,892
+Four cards at the top with a target and an alert.
+
+253
+00:12:10,892 --> 00:12:13,761
+The revenue curve on the left, and the map on the right.
+
+254
+00:12:13,761 --> 00:12:16,121
+The targets are your choice, so explain them.
+
+255
+00:12:16,950 --> 00:12:19,399
+For the map, the quick way is the map visual.
+
+256
+00:12:19,399 --> 00:12:23,433
+Create a column with the state and the word Brazil, so that it finds the right
+
+257
+00:12:23,433 --> 00:12:24,009
+place.
+
+258
+00:12:24,850 --> 00:12:29,295
+If maps are blocked on your computer, a simple bar chart by state gives the same
+
+259
+00:12:29,295 --> 00:12:30,225
+information.
+
+260
+00:12:31,050 --> 00:12:33,065
+The second page is for the teams.
+
+261
+00:12:33,065 --> 00:12:35,855
+Add two slicers, for the category and the state.
+
+262
+00:12:35,855 --> 00:12:39,421
+Then the score by days late, and the table of sellers to watch.
+
+263
+00:12:42,250 --> 00:12:43,781
+Now the final challenge.
+
+264
+00:12:43,781 --> 00:12:48,373
+We want to guess which customers will be unhappy, as soon as the order is delivered.
+
+265
+00:12:48,373 --> 00:12:50,516
+Unhappy means a score of one or two.
+
+266
+00:12:51,350 --> 00:12:52,956
+First, prepare Python.
+
+267
+00:12:52,956 --> 00:12:58,004
+In PowerShell, create a private environment for the project, install the packages,
+
+268
+00:12:58,004 --> 00:12:59,725
+and then run the script.
+
+269
+00:12:59,725 --> 00:13:03,912
+You can also paste the code, block by block, in a Jupyter notebook.
+
+270
+00:13:04,750 --> 00:13:09,465
+In Python, we read the training table from the warehouse, with one row per order.
+
+271
+00:13:09,465 --> 00:13:12,067
+We only use what we know at delivery time.
+
+272
+00:13:12,067 --> 00:13:13,801
+Never use the review text.
+
+273
+00:13:13,801 --> 00:13:16,673
+That would be cheating, because it comes later.
+
+274
+00:13:17,450 --> 00:13:19,356
+This line creates the target.
+
+275
+00:13:19,356 --> 00:13:22,352
+One if the score is two or less, and zero if not.
+
+276
+00:13:22,352 --> 00:13:26,982
+About 13 percent of customers are unhappy, so the two classes are not balanced.
+
+277
+00:13:27,750 --> 00:13:29,419
+We split the data by date.
+
+278
+00:13:29,419 --> 00:13:32,236
+The first 80 percent, the past, is for learning.
+
+279
+00:13:32,236 --> 00:13:34,479
+The rest, the future, is for testing.
+
+280
+00:13:34,479 --> 00:13:38,756
+A random split would mix both, and give a score that is too good to be true.
+
+281
+00:13:39,550 --> 00:13:41,225
+Then we create two models.
+
+282
+00:13:41,225 --> 00:13:44,628
+A decision tree asks simple questions, one after the other.
+
+283
+00:13:44,628 --> 00:13:47,612
+A random forest is a group of many trees that vote.
+
+284
+00:13:47,612 --> 00:13:51,067
+Balanced tells them to pay more attention to the rare class.
+
+285
+00:13:51,850 --> 00:13:52,905
+Fit means learn.
+
+286
+00:13:52,905 --> 00:13:54,151
+Predict means guess.
+
+287
+00:13:54,151 --> 00:13:56,691
+That is all the machine learning you need here.
+
+288
+00:13:57,450 --> 00:13:58,848
+How do we read this?
+
+289
+00:13:58,848 --> 00:14:02,076
+Look at the line for class one, the unhappy customers.
+
+290
+00:14:02,076 --> 00:14:03,366
+Precision answers:
+
+291
+00:14:03,366 --> 00:14:06,432
+when the model says unhappy, how often is it right?
+
+292
+00:14:06,432 --> 00:14:07,562
+Recall answers:
+
+293
+00:14:07,562 --> 00:14:10,627
+of all the unhappy customers, how many did we find?
+
+294
+00:14:11,450 --> 00:14:13,482
+Do not trust the accuracy alone.
+
+295
+00:14:13,482 --> 00:14:18,080
+If you say that everyone is happy, you are right 90 percent of the time, but you
+
+296
+00:14:18,080 --> 00:14:19,042
+find nobody.
+
+297
+00:14:19,042 --> 00:14:21,609
+For customer service, recall matters most.
+
+298
+00:14:22,450 --> 00:14:24,885
+The model also shows which columns matter.
+
+299
+00:14:24,885 --> 00:14:26,407
+The delay is at the top.
+
+300
+00:14:26,407 --> 00:14:28,183
+But be honest in your report.
+
+301
+00:14:28,183 --> 00:14:32,648
+Most unhappy customers received their order on time, so other causes exist, like a
+
+302
+00:14:32,648 --> 00:14:33,561
+bad product.
+
+303
+00:14:34,350 --> 00:14:37,557
+Finally, we write the predictions back into the warehouse.
+
+304
+00:14:37,557 --> 00:14:40,364
+Each order gets a probability, a class and a date.
+
+305
+00:14:41,150 --> 00:14:46,116
+In Power BI, refresh the data, and link this new table to sales with the order ID.
+
+306
+00:14:46,116 --> 00:14:47,696
+Then add a third page:
+
+307
+00:14:47,696 --> 00:14:50,066
+the list of customers to call first.
+
+308
+00:14:52,850 --> 00:14:54,378
+You have the results.
+
+309
+00:14:54,378 --> 00:14:55,905
+Now write the report.
+
+310
+00:14:55,905 --> 00:14:57,999
+Follow the steps of this video:
+
+311
+00:14:57,999 --> 00:15:01,790
+design, loading, quality, analysis, dashboard and prediction.
+
+312
+00:15:02,550 --> 00:15:07,751
+For every result, give the number first, then explain what it means in simple words.
+
+313
+00:15:08,550 --> 00:15:11,509
+The teacher wants three recommendations with numbers.
+
+314
+00:15:11,509 --> 00:15:15,924
+For example, prepare Rio for the high season, because 26 percent of its orders are
+
+315
+00:15:15,924 --> 00:15:17,629
+late from November to March.
+
+316
+00:15:18,450 --> 00:15:22,915
+Warn customers as soon as the promised date is passed, because after three days, two
+
+317
+00:15:22,915 --> 00:15:24,452
+out of three are unhappy.
+
+318
+00:15:25,250 --> 00:15:27,814
+And follow the seven problem sellers.
+
+319
+00:15:27,814 --> 00:15:30,974
+They represent only 0.6 percent of the revenue.
+
+320
+00:15:31,750 --> 00:15:34,233
+Before the presentation, test yourself.
+
+321
+00:15:34,233 --> 00:15:37,102
+Can you explain why we chose one row per item?
+
+322
+00:15:37,950 --> 00:15:40,620
+Why do we use a left join for the delivery date?
+
+323
+00:15:41,450 --> 00:15:45,235
+Why do we average the scores on the view, and not on the fact table?
+
+324
+00:15:46,050 --> 00:15:47,730
+And why do we split by date?
+
+325
+00:15:47,730 --> 00:15:51,930
+If you can answer these four questions without notes, you really understand the
+
+326
+00:15:51,930 --> 00:15:52,621
+project.
+
+327
+00:15:53,450 --> 00:15:55,461
+You now know the full path:
+
+328
+00:15:55,461 --> 00:15:58,690
+load, clean, model, analyse, show, and predict.
+
+329
+00:15:58,690 --> 00:16:02,285
+Start with step one today, and do one step at a time.
+
+330
+00:16:02,285 --> 00:16:03,260
+Good luck!
+

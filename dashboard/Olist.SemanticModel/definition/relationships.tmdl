@@ -1,0 +1,37 @@
+relationship cc3a4b28-dedb-517e-881e-44db4cc82928
+	fromColumn: Ventes.date_achat_key
+	toColumn: Dates.date_key
+
+relationship 05d1ab8b-2f32-53d8-bfd2-c5a161ace31f
+	isActive: false
+	fromColumn: Ventes.date_livraison_key
+	toColumn: Dates.date_key
+
+relationship 830de44d-4e75-5104-8a41-0a688c08541a
+	isActive: false
+	fromColumn: Ventes.date_estimee_key
+	toColumn: Dates.date_key
+
+relationship 434bc47f-4596-5ed6-9c6b-c986eedc251c
+	fromColumn: Ventes.produit_key
+	toColumn: Produits.produit_key
+
+relationship ef1536d3-b797-5f19-ac77-cc826b860a90
+	fromColumn: Ventes.geo_client_key
+	toColumn: Geographie.geo_key
+
+relationship 5452a159-002c-56c7-bc42-aa23599fe80b
+	fromColumn: Ventes.vendeur_key
+	toColumn: Vendeurs.vendeur_key
+
+relationship 2511c66f-6b23-5d24-b9a8-68be2f5f9530
+	fromColumn: Ventes.client_key
+	toColumn: Clients.client_key
+
+relationship c7e7eae0-5ae4-5783-8dfd-c68ab23b38e2
+	fromColumn: Ventes.statut_key
+	toColumn: Statuts.statut_key
+
+relationship 4e6c78dd-99d5-5efb-aabb-8e74949a6f88
+	fromColumn: Ventes.order_id
+	toColumn: Scores.order_id
