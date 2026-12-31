@@ -29,7 +29,7 @@ Ensuite, `git pull` dans ce dossier récupère les mises à jour.
 
 ## Rejouer le projet
 
-1. Télécharger le [jeu de données Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) et extraire les CSV dans `data/raw/`.
+1. Les CSV sont déjà dans `data/raw/`. Source : [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), Kaggle, licence CC BY-NC-SA 4.0.
 2. Installer Python : `python -m venv .venv` puis `.venv\Scripts\pip install -r requirements.txt`.
 3. Lancer `pwsh -File executer_tout.ps1 -Port 5432 -User postgres` (définir `$env:PGPASSWORD` avant).
 
