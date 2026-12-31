@@ -10,9 +10,22 @@ Encadrement : El Ayat Nisrin
 | Tableau de bord et captures | `dashboard/Olist.pbix`, `dashboard/captures/` |
 | Rapport et soutenance | `docs/rapport.docx`, `docs/soutenance_v2.pptx` (et `.pdf`) |
 | Défi IA | `notebook/prediction_mecontents.ipynb`, `notebook/ecrire_scores.py`, `sql/apprentissage.sql` |
+| Vidéo d'explication (français) | `tutoriel/video_explication_fr.mp4`, sous-titres `.srt` : projet, réalisation, soutenance, questions-réponses |
 | Tutoriel (anglais) | `tutoriel/tutoriel_olist.mp4`, sous-titres `.srt`, scripts simplifiés `00` à `08` |
 
+Le tutoriel est une version simplifiée du projet : certains résultats diffèrent légèrement du rapport.
+`tutoriel/01_create.sql` supprime les schémas de la base où il s'exécute : utiliser une base séparée.
+
 `dashboard/Olist.pbip` et ses deux dossiers sont la version texte du même tableau de bord.
+
+## Récupérer le projet
+
+```
+git clone https://github.com/Achraf-cyber/olist-bi.git
+cd olist-bi
+```
+
+Ensuite, `git pull` dans ce dossier récupère les mises à jour.
 
 ## Rejouer le projet
 

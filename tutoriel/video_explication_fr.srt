@@ -1,0 +1,2108 @@
+1
+00:00:00,250 --> 00:00:02,297
+Bonjour Achraf, bonjour Judicael.
+
+2
+00:00:02,297 --> 00:00:04,240
+Cette vidéo est pour vous deux.
+
+3
+00:00:04,240 --> 00:00:08,649
+À la fin, vous saurez expliquer votre projet, le présenter avec les slides, et
+
+4
+00:00:08,649 --> 00:00:11,221
+répondre aux questions de votre professeur.
+
+5
+00:00:12,050 --> 00:00:16,903
+D'abord, nous verrons le projet : le problème, les données, puis comment tout a été
+
+6
+00:00:16,903 --> 00:00:18,703
+construit, étape par étape.
+
+7
+00:00:19,550 --> 00:00:24,350
+Ensuite, nous passerons sur chaque slide : ce qu'il faut montrer, qui parle, et quoi
+
+8
+00:00:24,350 --> 00:00:24,937
+dire.
+
+9
+00:00:25,750 --> 00:00:29,924
+Enfin, vous vous entraînerez avec vingt-sept questions que le professeur peut poser.
+
+10
+00:00:29,924 --> 00:00:33,774
+Pour chaque question, mettez la vidéo en pause et répondez à voix haute avant
+
+11
+00:00:33,774 --> 00:00:35,026
+d'écouter la réponse.
+
+12
+00:00:35,850 --> 00:00:38,026
+Un point important avant de commencer.
+
+13
+00:00:38,026 --> 00:00:42,081
+C'est une IA qui a écrit le code, le rapport et les slides, à votre demande.
+
+14
+00:00:42,081 --> 00:00:44,850
+Le jour de la soutenance, c'est vous qui répondez.
+
+15
+00:00:44,850 --> 00:00:49,202
+Ouvrez donc les fichiers pendant que vous regardez, et vérifiez que vous comprenez
+
+16
+00:00:49,202 --> 00:00:50,142
+chaque choix.
+
+17
+00:00:52,950 --> 00:00:55,085
+Olist est une entreprise brésilienne.
+
+18
+00:00:55,085 --> 00:00:59,306
+Elle permet à des milliers de petits vendeurs de vendre sur les grands sites de
+
+19
+00:00:59,306 --> 00:01:00,498
+commerce en ligne.
+
+20
+00:01:00,498 --> 00:01:04,371
+Elle ne stocke pas les produits : elle relie un client, un vendeur et un
+
+21
+00:01:04,371 --> 00:01:05,315
+transporteur.
+
+22
+00:01:06,150 --> 00:01:08,166
+La direction pose quatre questions.
+
+23
+00:01:08,166 --> 00:01:12,295
+La première concerne les ventes : comment évoluent le chiffre d'affaires et le
+
+24
+00:01:12,295 --> 00:01:13,279
+panier moyen ?
+
+25
+00:01:14,150 --> 00:01:18,261
+La deuxième concerne la livraison : les commandes arrivent-elles à temps, et quelles
+
+26
+00:01:18,261 --> 00:01:19,723
+régions sont mal servies ?
+
+27
+00:01:20,550 --> 00:01:24,607
+La troisième concerne la satisfaction : les retards font-ils baisser les notes des
+
+28
+00:01:24,607 --> 00:01:25,298
+clients ?
+
+29
+00:01:26,150 --> 00:01:30,465
+La quatrième concerne les vendeurs : lesquels vendent le plus, et lesquels posent
+
+30
+00:01:30,465 --> 00:01:31,259
+problème ?
+
+31
+00:01:31,259 --> 00:01:33,987
+Vous jouez le rôle de l'équipe qui doit répondre.
+
+32
+00:01:34,850 --> 00:01:36,916
+Les données viennent de Kaggle.
+
+33
+00:01:36,916 --> 00:01:41,830
+Elles sont réelles et anonymisées : environ 100 000 commandes, entre 2016 et 2018.
+
+34
+00:01:41,830 --> 00:01:46,297
+Elles sont réparties dans plusieurs fichiers, reliés par des identifiants.
+
+35
+00:01:47,150 --> 00:01:50,557
+Le fichier le plus important pour l'argent est celui des articles.
+
+36
+00:01:50,557 --> 00:01:54,722
+Une commande de trois produits y occupe trois lignes, et c'est là que se trouve le
+
+37
+00:01:54,722 --> 00:01:55,242
+prix.
+
+38
+00:01:56,050 --> 00:01:57,740
+Voici le chemin complet.
+
+39
+00:01:57,740 --> 00:02:01,006
+Les fichiers bruts entrent dans une base PostgreSQL.
+
+40
+00:02:01,006 --> 00:02:04,048
+Ils sont nettoyés, puis rangés dans un entrepôt.
+
+41
+00:02:04,048 --> 00:02:08,947
+Cet entrepôt alimente ensuite trois choses : les requêtes SQL, le tableau de bord
+
+42
+00:02:08,947 --> 00:02:11,932
+Power BI, et un modèle de prédiction en Python.
+
+43
+00:02:14,750 --> 00:02:17,994
+La première décision, et la plus importante, est le grain.
+
+44
+00:02:17,994 --> 00:02:22,150
+Le grain répond à une question simple : que représente une ligne de ma table
+
+45
+00:02:22,150 --> 00:02:23,063
+principale ?
+
+46
+00:02:23,950 --> 00:02:26,827
+Premier choix possible : une ligne par commande.
+
+47
+00:02:26,827 --> 00:02:27,840
+C'est simple.
+
+48
+00:02:27,840 --> 00:02:32,475
+Mais une commande peut mélanger des jouets et un parfum, vendus par deux vendeurs
+
+49
+00:02:32,475 --> 00:02:33,381
+différents.
+
+50
+00:02:33,381 --> 00:02:37,963
+Impossible alors de calculer le chiffre d'affaires par catégorie ou par vendeur.
+
+51
+00:02:38,850 --> 00:02:41,717
+Deuxième choix : une ligne par article commandé.
+
+52
+00:02:41,717 --> 00:02:45,381
+C'est le niveau le plus fin, et il répond aux quatre questions.
+
+53
+00:02:45,381 --> 00:02:47,027
+C'est le choix du projet.
+
+54
+00:02:47,027 --> 00:02:51,540
+Retenez cette phrase par cœur : une ligne représente un article d'une commande.
+
+55
+00:02:52,350 --> 00:02:55,800
+Au centre du schéma se trouve la table de faits, les ventes.
+
+56
+00:02:55,800 --> 00:03:00,401
+Elle contient ce que l'on mesure : le prix, les frais de port, le délai, le retard
+
+57
+00:03:00,401 --> 00:03:01,290
+et la note.
+
+58
+00:03:02,150 --> 00:03:04,921
+Autour, les dimensions décrivent le contexte.
+
+59
+00:03:04,921 --> 00:03:05,627
+Quand ?
+
+60
+00:03:05,627 --> 00:03:06,713
+Qui a acheté ?
+
+61
+00:03:06,713 --> 00:03:07,746
+Qui a vendu ?
+
+62
+00:03:07,746 --> 00:03:08,832
+Quel produit ?
+
+63
+00:03:08,832 --> 00:03:09,375
+Où ?
+
+64
+00:03:09,375 --> 00:03:10,842
+Et avec quel statut ?
+
+65
+00:03:10,842 --> 00:03:13,667
+Cette forme donne son nom au schéma en étoile.
+
+66
+00:03:14,550 --> 00:03:18,507
+La date joue quatre rôles : achat, livraison, date estimée et avis.
+
+67
+00:03:18,507 --> 00:03:20,404
+On ne crée pas quatre tables.
+
+68
+00:03:20,404 --> 00:03:24,686
+On garde une seule dimension date, et quatre clés dans la table de faits.
+
+69
+00:03:25,550 --> 00:03:28,359
+Voici cette table dans le fichier creation.sql.
+
+70
+00:03:28,359 --> 00:03:31,062
+Ces lignes sont les clés vers les dimensions.
+
+71
+00:03:31,062 --> 00:03:35,832
+Ce sont des clés de substitution : de simples nombres créés par la base, plus courts
+
+72
+00:03:35,832 --> 00:03:38,960
+et plus stables que les longs identifiants d'origine.
+
+73
+00:03:39,850 --> 00:03:41,528
+Puis viennent les mesures.
+
+74
+00:03:41,528 --> 00:03:44,726
+Le prix et les frais de port appartiennent à l'article.
+
+75
+00:03:45,550 --> 00:03:49,674
+En revanche, le délai, le retard et la note appartiennent à la commande.
+
+76
+00:03:49,674 --> 00:03:52,159
+Ils sont donc répétés sur chaque article.
+
+77
+00:03:52,159 --> 00:03:54,327
+C'est le piège principal du projet.
+
+78
+00:03:55,150 --> 00:03:59,699
+Si vous faites la moyenne des notes sur les articles, vous obtenez 4,03.
+
+79
+00:03:59,699 --> 00:04:02,790
+Une commande de cinq articles compte cinq fois.
+
+80
+00:04:02,790 --> 00:04:04,598
+La bonne valeur est 4,10.
+
+81
+00:04:04,598 --> 00:04:09,322
+Pour l'obtenir, on utilise une vue, v_commande, qui revient à une ligne par
+
+82
+00:04:09,322 --> 00:04:10,197
+commande.
+
+83
+00:04:13,050 --> 00:04:15,198
+La base contient trois schémas.
+
+84
+00:04:15,198 --> 00:04:18,681
+Le premier, src, reçoit une copie fidèle des fichiers.
+
+85
+00:04:18,681 --> 00:04:23,383
+Tout y est en texte, pour qu'une valeur mal écrite puisse entrer, puis être
+
+86
+00:04:23,383 --> 00:04:24,312
+contrôlée.
+
+87
+00:04:25,150 --> 00:04:27,379
+Le deuxième, staging, est l'atelier.
+
+88
+00:04:27,379 --> 00:04:31,836
+On y convertit les types, on enlève les doublons, et on met de côté les lignes
+
+89
+00:04:31,836 --> 00:04:32,685
+invalides.
+
+90
+00:04:33,550 --> 00:04:36,702
+Le troisième, dw, est l'entrepôt propre.
+
+91
+00:04:36,702 --> 00:04:41,294
+C'est le seul que lisent les analyses, Power BI et le modèle.
+
+92
+00:04:42,150 --> 00:04:44,836
+Avant de nettoyer, on compte les défauts.
+
+93
+00:04:44,836 --> 00:04:46,778
+C'est demandé dans le sujet.
+
+94
+00:04:46,778 --> 00:04:49,807
+2 965 commandes n'ont pas de date de livraison.
+
+95
+00:04:49,807 --> 00:04:52,207
+610 produits n'ont pas de catégorie.
+
+96
+00:04:52,207 --> 00:04:54,435
+547 commandes ont plusieurs avis.
+
+97
+00:04:54,435 --> 00:04:59,007
+Et 303 commandes ont un écart entre le montant payé et le montant attendu.
+
+98
+00:04:59,007 --> 00:05:01,864
+Pour chaque défaut, il y a une règle écrite.
+
+99
+00:05:02,750 --> 00:05:05,325
+Exemple : garder un seul avis par commande.
+
+100
+00:05:05,325 --> 00:05:10,002
+La fonction row_number numérote les avis de chaque commande, du plus récent au plus
+
+101
+00:05:10,002 --> 00:05:10,685
+ancien.
+
+102
+00:05:10,685 --> 00:05:14,154
+On garde le numéro un, car c'est l'opinion finale du client.
+
+103
+00:05:14,154 --> 00:05:16,624
+Les autres vont dans la table des rejets.
+
+104
+00:05:17,450 --> 00:05:20,539
+Pour les articles, chaque ligne est contrôlée.
+
+105
+00:05:20,539 --> 00:05:24,638
+La commande, le client, le produit et le vendeur existent-ils ?
+
+106
+00:05:24,638 --> 00:05:26,361
+Le prix est-il valide ?
+
+107
+00:05:26,361 --> 00:05:28,916
+Si tout va bien, le motif reste vide.
+
+108
+00:05:28,916 --> 00:05:32,183
+Sinon, la ligne est rejetée avec une explication.
+
+109
+00:05:33,050 --> 00:05:36,510
+Le délai de livraison est la date de livraison moins la date d'achat.
+
+110
+00:05:37,350 --> 00:05:41,134
+Le retard est la date de livraison moins la date promise.
+
+111
+00:05:41,134 --> 00:05:43,776
+Un nombre positif veut dire en retard.
+
+112
+00:05:43,776 --> 00:05:46,419
+Un nombre négatif veut dire en avance.
+
+113
+00:05:46,419 --> 00:05:50,202
+Et si la commande n'est pas livrée, la valeur reste vide.
+
+114
+00:05:51,050 --> 00:05:53,837
+Enfin, le script prouve son propre résultat.
+
+115
+00:05:53,837 --> 00:05:58,242
+Les lignes lues sont égales aux lignes chargées plus les lignes rejetées.
+
+116
+00:05:58,242 --> 00:06:02,813
+Et le chiffre d'affaires est le même des deux côtés, au centime près : 13,59
+
+117
+00:06:02,813 --> 00:06:03,984
+millions de R$.
+
+118
+00:06:03,984 --> 00:06:08,555
+Tout se passe dans une seule transaction : si un contrôle échoue, rien n'est
+
+119
+00:06:08,555 --> 00:06:09,336
+modifié.
+
+120
+00:06:12,150 --> 00:06:15,970
+Pour les ventes, on calcule d'abord le chiffre d'affaires de chaque mois.
+
+121
+00:06:16,850 --> 00:06:20,036
+Puis la fonction LAG lit la valeur du mois précédent.
+
+122
+00:06:20,036 --> 00:06:22,736
+On obtient ainsi l'évolution en pourcentage.
+
+123
+00:06:23,550 --> 00:06:29,615
+Premier résultat : de janvier à août, les ventes progressent de 137 % entre 2017 et
+
+124
+00:06:29,615 --> 00:06:30,365
+2018.
+
+125
+00:06:31,250 --> 00:06:33,580
+Le panier moyen reste à 137 R$.
+
+126
+00:06:33,580 --> 00:06:38,807
+La croissance vient donc du nombre de commandes, pas du montant par commande.
+
+127
+00:06:38,807 --> 00:06:43,278
+Attention à ne pas confondre ces deux nombres : 137 %, et 137 R$.
+
+128
+00:06:44,150 --> 00:06:47,852
+Côté livraison, 6,8 % des commandes arrivent en retard.
+
+129
+00:06:47,852 --> 00:06:50,826
+Donc plus de neuf sur dix arrivent à temps.
+
+130
+00:06:51,650 --> 00:06:56,548
+Les cinq États les plus touchés sont tous dans le Nord-Est, avec Alagoas en tête.
+
+131
+00:06:56,548 --> 00:06:58,574
+Mais ils ont peu de commandes.
+
+132
+00:06:58,574 --> 00:07:02,459
+Rio, à lui seul, représente 22,9 % de tous les retards du pays.
+
+133
+00:07:03,350 --> 00:07:06,877
+Pour la satisfaction, le résultat est très net.
+
+134
+00:07:06,877 --> 00:07:10,005
+À temps, 9 % des clients sont mécontents.
+
+135
+00:07:10,005 --> 00:07:13,864
+Entre quatre et sept jours de retard, ils sont 68 %.
+
+136
+00:07:13,864 --> 00:07:17,990
+La note moyenne passe de 4,29 à temps, à 2,27 en retard.
+
+137
+00:07:18,850 --> 00:07:20,733
+Enfin, les vendeurs.
+
+138
+00:07:20,733 --> 00:07:25,224
+10 % d'entre eux réalisent 67,6 % du chiffre d'affaires.
+
+139
+00:07:26,050 --> 00:07:30,350
+Sept vendeurs posent problème : au moins vingt commandes, et une note moyenne
+
+140
+00:07:30,350 --> 00:07:31,645
+inférieure à trois.
+
+141
+00:07:31,645 --> 00:07:34,339
+Ils ne pèsent que 0,6 % du chiffre d'affaires.
+
+142
+00:07:34,339 --> 00:07:37,706
+Agir sur eux présente donc peu de risque pour l'entreprise.
+
+143
+00:07:40,550 --> 00:07:43,195
+Power BI importe les tables de l'entrepôt.
+
+144
+00:07:43,195 --> 00:07:45,565
+Les indicateurs sont des mesures DAX.
+
+145
+00:07:45,565 --> 00:07:49,699
+Le chiffre d'affaires est une somme, et le panier moyen une division.
+
+146
+00:07:50,550 --> 00:07:54,172
+Le taux de retard divise les commandes en retard par les commandes livrées.
+
+147
+00:07:54,172 --> 00:07:56,274
+C'est toujours un rapport de deux sommes.
+
+148
+00:07:57,150 --> 00:08:01,991
+Et la note moyenne revient d'abord à une ligne par commande, comme la vue SQL.
+
+149
+00:08:02,850 --> 00:08:05,032
+Le tableau de bord a trois pages.
+
+150
+00:08:05,032 --> 00:08:10,067
+La page Direction montre quatre indicateurs avec une cible et une couleur, la courbe
+
+151
+00:08:10,067 --> 00:08:11,801
+des ventes, et une carte.
+
+152
+00:08:12,650 --> 00:08:16,970
+La page Opérations montre le lien entre retard et note, les retards par État, et la
+
+153
+00:08:16,970 --> 00:08:18,815
+liste des vendeurs à surveiller.
+
+154
+00:08:19,650 --> 00:08:23,226
+La page Clients à risque affiche les prédictions du modèle.
+
+155
+00:08:24,050 --> 00:08:26,103
+Justement, parlons du modèle.
+
+156
+00:08:26,103 --> 00:08:31,322
+L'objectif est de repérer, dès la livraison, les clients qui risquent de mettre une
+
+157
+00:08:31,322 --> 00:08:32,788
+note de un ou deux.
+
+158
+00:08:32,788 --> 00:08:35,779
+Le service client pourrait alors les appeler.
+
+159
+00:08:35,779 --> 00:08:38,888
+En moyenne, 12,8 % des clients sont mécontents.
+
+160
+00:08:39,750 --> 00:08:42,352
+On coupe les données par date, au 27 mai 2018.
+
+161
+00:08:42,352 --> 00:08:46,755
+Le modèle apprend sur le passé, puis il est testé sur des commandes plus récentes,
+
+162
+00:08:46,755 --> 00:08:48,156
+qu'il n'a jamais vues.
+
+163
+00:08:49,050 --> 00:08:50,731
+Deux modèles sont comparés.
+
+164
+00:08:50,731 --> 00:08:55,213
+L'arbre de décision pose des questions successives, comme : le retard dépasse-t-il
+
+165
+00:08:55,213 --> 00:08:55,977
+un jour ?
+
+166
+00:08:55,977 --> 00:08:58,575
+La forêt aléatoire combine deux cents arbres.
+
+167
+00:08:58,575 --> 00:09:02,599
+L'option balanced donne plus de poids aux mécontents, car ils sont rares.
+
+168
+00:09:03,450 --> 00:09:07,871
+La forêt aléatoire donne le meilleur résultat, mais il reste modeste.
+
+169
+00:09:07,871 --> 00:09:13,176
+Précision de 0,40 : quand elle signale un client, elle a raison quatre fois sur dix.
+
+170
+00:09:13,176 --> 00:09:17,067
+Rappel de 0,32 : elle trouve environ un mécontent sur trois.
+
+171
+00:09:17,067 --> 00:09:20,250
+Dites-le franchement, c'est un signe de sérieux.
+
+172
+00:09:21,050 --> 00:09:23,857
+Le retard est la variable la plus importante.
+
+173
+00:09:23,857 --> 00:09:28,590
+Mais ce n'est pas la seule cause : 67,5 % des mécontents ont été livrés à temps.
+
+174
+00:09:28,590 --> 00:09:33,487
+Les prédictions sont ensuite écrites dans l'entrepôt, puis affichées dans Power BI.
+
+175
+00:09:33,487 --> 00:09:35,028
+La boucle est bouclée.
+
+176
+00:09:37,850 --> 00:09:40,293
+Vous avez dix minutes pour onze slides.
+
+177
+00:09:40,293 --> 00:09:42,302
+Voici une répartition possible.
+
+178
+00:09:42,302 --> 00:09:46,699
+Achraf présente les slides un à cinq, pendant quatre minutes quarante-cinq.
+
+179
+00:09:46,699 --> 00:09:50,771
+Judicael présente les slides six à onze, pendant cinq minutes quinze.
+
+180
+00:09:50,771 --> 00:09:55,114
+Vous pouvez échanger les rôles, mais chacun doit connaître tout le projet.
+
+181
+00:09:55,950 --> 00:09:58,372
+Trois règles pour toutes les slides.
+
+182
+00:09:58,372 --> 00:10:01,601
+D'abord, dites l'idée principale avant le chiffre.
+
+183
+00:10:01,601 --> 00:10:04,541
+Le titre de chaque slide est déjà cette idée.
+
+184
+00:10:05,350 --> 00:10:07,422
+Ensuite, ne lisez pas la slide.
+
+185
+00:10:07,422 --> 00:10:08,877
+Le public sait lire.
+
+186
+00:10:08,877 --> 00:10:11,341
+Expliquez ce que le chiffre veut dire.
+
+187
+00:10:12,150 --> 00:10:16,036
+Enfin, montrez l'endroit dont vous parlez, puis faites une petite pause après chaque
+
+188
+00:10:16,036 --> 00:10:17,073
+chiffre important.
+
+189
+00:10:17,950 --> 00:10:18,773
+Slide un.
+
+190
+00:10:18,773 --> 00:10:19,979
+Trente secondes.
+
+191
+00:10:19,979 --> 00:10:23,105
+Présentez-vous tous les deux, puis donnez le sujet.
+
+192
+00:10:23,950 --> 00:10:26,163
+Achraf, vous pouvez dire : Bonjour.
+
+193
+00:10:26,163 --> 00:10:28,160
+Nous sommes Achraf et Judicael.
+
+194
+00:10:28,160 --> 00:10:32,585
+Nous jouons le rôle de l'équipe BI d'Olist, une place de marché brésilienne.
+
+195
+00:10:32,585 --> 00:10:37,335
+Nous avons construit un entrepôt de données pour répondre à quatre questions de la
+
+196
+00:10:37,335 --> 00:10:41,005
+direction, puis un modèle pour repérer les clients mécontents.
+
+197
+00:10:41,850 --> 00:10:42,842
+Slide deux.
+
+198
+00:10:42,842 --> 00:10:43,835
+Une minute.
+
+199
+00:10:43,835 --> 00:10:46,695
+C'est le résumé : une réponse par question.
+
+200
+00:10:46,695 --> 00:10:50,372
+Si le professeur ne retient qu'une slide, c'est celle-ci.
+
+201
+00:10:51,250 --> 00:10:57,490
+Vous pouvez dire : les ventes ont plus que doublé, avec 137 % de hausse entre 2017
+
+202
+00:10:57,490 --> 00:10:59,830
+et 2018, de janvier à août.
+
+203
+00:11:00,650 --> 00:11:04,021
+Continuez : 6,8 % des commandes arrivent en retard.
+
+204
+00:11:04,021 --> 00:11:08,574
+Et ce retard coûte cher en satisfaction : la note tombe de 4,29 à 2,27.
+
+205
+00:11:08,574 --> 00:11:11,472
+Enfin, sept vendeurs actifs sont mal notés.
+
+206
+00:11:11,472 --> 00:11:15,847
+Je vais d'abord vous montrer comment nous avons obtenu ces chiffres.
+
+207
+00:11:16,650 --> 00:11:17,698
+Slide trois.
+
+208
+00:11:17,698 --> 00:11:19,096
+Une minute quinze.
+
+209
+00:11:19,096 --> 00:11:23,929
+C'est la slide technique, et celle qui intéresse le plus un professeur de BI.
+
+210
+00:11:24,750 --> 00:11:26,009
+Montrez le centre.
+
+211
+00:11:26,009 --> 00:11:30,364
+Vous pouvez dire : dans notre table de faits, une ligne représente un article
+
+212
+00:11:30,364 --> 00:11:31,151
+commandé.
+
+213
+00:11:31,151 --> 00:11:35,873
+Avec une ligne par commande, nous n'aurions pas pu calculer les ventes par catégorie
+
+214
+00:11:35,873 --> 00:11:36,975
+ou par vendeur.
+
+215
+00:11:37,850 --> 00:11:40,473
+Puis montrez les trois chiffres à droite.
+
+216
+00:11:40,473 --> 00:11:45,271
+Dites : tous les articles sont chargés, et l'écart de chiffre d'affaires avec la
+
+217
+00:11:45,271 --> 00:11:46,666
+source est de zéro.
+
+218
+00:11:46,666 --> 00:11:49,122
+775 commandes n'avaient aucun article.
+
+219
+00:11:49,122 --> 00:11:52,246
+Elles sont rejetées, mais gardées avec leur motif.
+
+220
+00:11:53,050 --> 00:11:54,193
+Slide quatre.
+
+221
+00:11:54,193 --> 00:11:55,215
+Une minute.
+
+222
+00:11:55,215 --> 00:12:00,028
+Montrez d'abord la forme de la courbe : une forte hausse, puis un plateau.
+
+223
+00:12:00,850 --> 00:12:02,245
+Montrez le pic.
+
+224
+00:12:02,245 --> 00:12:07,295
+Dites : le record est en novembre 2017, avec environ un million de R$.
+
+225
+00:12:07,295 --> 00:12:10,684
+Le 24 novembre était le jour du Black Friday.
+
+226
+00:12:11,550 --> 00:12:12,716
+Terminez en bas.
+
+227
+00:12:12,716 --> 00:12:16,478
+Le panier moyen ne bouge pas, donc la croissance vient du volume.
+
+228
+00:12:16,478 --> 00:12:19,922
+Et seulement 3,1 % des clients ont commandé plusieurs fois.
+
+229
+00:12:19,922 --> 00:12:23,102
+Olist gagne des clients, mais ils reviennent rarement.
+
+230
+00:12:23,950 --> 00:12:25,067
+Slide cinq.
+
+231
+00:12:25,067 --> 00:12:26,184
+Une minute.
+
+232
+00:12:26,184 --> 00:12:28,353
+Regardez les barres orange.
+
+233
+00:12:28,353 --> 00:12:34,005
+Dites : à Rio, les retards se concentrent sur cinq mois, de novembre 2017 à mars
+
+234
+00:12:34,005 --> 00:12:34,728
+2018.
+
+235
+00:12:34,728 --> 00:12:38,474
+Le taux atteint 26 %, contre 4 % le reste du temps.
+
+236
+00:12:39,350 --> 00:12:42,497
+Ajoutez : Rio représente 23 % des retards du pays.
+
+237
+00:12:42,497 --> 00:12:46,711
+Le Nord-Est a des taux plus élevés, mais beaucoup moins de commandes.
+
+238
+00:12:47,550 --> 00:12:49,024
+Soyez prudents ici.
+
+239
+00:12:49,024 --> 00:12:54,038
+Une seule période est concernée : de janvier à mars 2017, le taux était compris
+
+240
+00:12:54,038 --> 00:12:55,512
+entre 3,3 et 4,3 %.
+
+241
+00:12:55,512 --> 00:12:59,759
+Ne dites donc pas que c'est un phénomène qui revient chaque année.
+
+242
+00:12:59,759 --> 00:13:04,949
+Achraf termine avec une transition : Judicael va maintenant montrer l'effet de ces
+
+243
+00:13:04,949 --> 00:13:06,718
+retards sur les clients.
+
+244
+00:13:07,550 --> 00:13:08,445
+Slide six.
+
+245
+00:13:08,445 --> 00:13:09,788
+Une minute quinze.
+
+246
+00:13:09,788 --> 00:13:11,522
+Judicael prend la parole.
+
+247
+00:13:11,522 --> 00:13:13,984
+Montrez les barres de gauche à droite.
+
+248
+00:13:13,984 --> 00:13:18,627
+Dites : entre un et trois jours de retard, un client sur trois est mécontent.
+
+249
+00:13:18,627 --> 00:13:22,376
+Au-delà de trois jours, c'est plus de deux clients sur trois.
+
+250
+00:13:23,250 --> 00:13:25,148
+Puis montrez le panneau vert.
+
+251
+00:13:25,148 --> 00:13:29,867
+Dites : dans 74,5 % des cas de retard, le client reçoit l'enquête de satisfaction
+
+252
+00:13:29,867 --> 00:13:31,060
+avant son colis.
+
+253
+00:13:31,060 --> 00:13:33,989
+Il note une commande qu'il n'a pas encore reçue.
+
+254
+00:13:34,850 --> 00:13:39,593
+Employez le bon mot : c'est une association très forte, pas une preuve de cause.
+
+255
+00:13:39,593 --> 00:13:42,350
+Votre professeur appréciera cette précision.
+
+256
+00:13:43,250 --> 00:13:44,281
+Slide sept.
+
+257
+00:13:44,281 --> 00:13:45,616
+Trente secondes.
+
+258
+00:13:45,616 --> 00:13:48,042
+Montrez les quatre cartes du haut.
+
+259
+00:13:48,042 --> 00:13:52,652
+Dites : la direction voit tout de suite ce qui va et ce qui ne va pas.
+
+260
+00:13:52,652 --> 00:13:56,838
+En 2018, le taux de retard est de 7,7 %, pour une cible de 5 %.
+
+261
+00:13:56,838 --> 00:13:58,900
+La carte est donc en alerte.
+
+262
+00:13:59,750 --> 00:14:04,092
+Précisez que les cibles sont vos hypothèses, et que la direction doit les valider.
+
+263
+00:14:04,950 --> 00:14:05,889
+Slide huit.
+
+264
+00:14:05,889 --> 00:14:07,104
+Trente secondes.
+
+265
+00:14:07,104 --> 00:14:09,203
+Montrez le tableau des vendeurs.
+
+266
+00:14:09,203 --> 00:14:12,904
+Dites : voici les sept vendeurs à surveiller, triés par note.
+
+267
+00:14:12,904 --> 00:14:17,489
+Le premier a une note de 1,26, et la moitié de ses livraisons sont en retard.
+
+268
+00:14:18,350 --> 00:14:23,656
+Montrez aussi les deux filtres, par catégorie et par État, car le sujet les demande.
+
+269
+00:14:24,550 --> 00:14:25,547
+Slide neuf.
+
+270
+00:14:25,547 --> 00:14:26,954
+Une minute quinze.
+
+271
+00:14:26,954 --> 00:14:28,478
+C'est le défi final.
+
+272
+00:14:28,478 --> 00:14:31,937
+Dites : notre modèle classe les commandes par risque.
+
+273
+00:14:31,937 --> 00:14:37,096
+Parmi les 2 % les plus risquées, 63 % des clients sont vraiment mécontents, contre
+
+274
+00:14:37,096 --> 00:14:38,386
+10 % en moyenne.
+
+275
+00:14:38,386 --> 00:14:39,910
+C'est six fois plus.
+
+276
+00:14:40,750 --> 00:14:43,455
+Puis donnez la limite, sans attendre la question.
+
+277
+00:14:43,455 --> 00:14:47,832
+Dites : le modèle manque deux mécontents sur trois, car la plupart ont été livrés à
+
+278
+00:14:47,832 --> 00:14:48,423
+temps.
+
+279
+00:14:48,423 --> 00:14:52,406
+Il sert donc à choisir qui appeler en premier, pas à trouver tout le monde.
+
+280
+00:14:53,250 --> 00:14:54,313
+Slide dix.
+
+281
+00:14:54,313 --> 00:14:55,774
+Trente secondes.
+
+282
+00:14:55,774 --> 00:15:00,688
+Dites : les scores sont réécrits dans l'entrepôt, puis affichés ici.
+
+283
+00:15:00,688 --> 00:15:04,473
+Le service client commence par le haut de la liste.
+
+284
+00:15:04,473 --> 00:15:07,728
+1 505 commandes sont signalées, sur 19 264.
+
+285
+00:15:08,550 --> 00:15:09,516
+Slide onze.
+
+286
+00:15:09,516 --> 00:15:10,880
+Une minute quinze.
+
+287
+00:15:10,880 --> 00:15:12,756
+Terminez par des décisions.
+
+288
+00:15:12,756 --> 00:15:16,791
+Première décision : préparer la période de novembre à mars à Rio.
+
+289
+00:15:16,791 --> 00:15:20,599
+Si l'on divise ces retards par deux, on en évite environ 575.
+
+290
+00:15:20,599 --> 00:15:25,260
+Attention : allonger la date promise améliore le taux, mais pas la rapidité.
+
+291
+00:15:25,260 --> 00:15:28,670
+Dites que vous suivrez aussi le délai réel et la note.
+
+292
+00:15:29,550 --> 00:15:34,232
+Deuxième décision : prévenir le client dès que la date promise est dépassée, et
+
+293
+00:15:34,232 --> 00:15:37,151
+envoyer l'enquête seulement après la réception.
+
+294
+00:15:37,151 --> 00:15:39,465
+Cela concerne environ 4 750 clients.
+
+295
+00:15:40,350 --> 00:15:45,435
+Troisième décision : suivre les sept vendeurs, avec un plan de progrès de soixante
+
+296
+00:15:45,435 --> 00:15:46,129
+jours.
+
+297
+00:15:46,129 --> 00:15:50,636
+L'enjeu est de 0,6 % du chiffre d'affaires, pour 234 clients mécontents.
+
+298
+00:15:51,450 --> 00:15:55,343
+Précisez que ces gains sont des ordres de grandeur, calculés sur le passé.
+
+299
+00:15:55,343 --> 00:15:59,333
+Puis concluez : merci de votre attention, nous sommes prêts à répondre à vos
+
+300
+00:15:59,333 --> 00:16:00,111
+questions.
+
+301
+00:16:02,950 --> 00:16:04,915
+Voici vingt-sept questions possibles.
+
+302
+00:16:04,915 --> 00:16:08,844
+Personne ne connaît les vraies questions à l'avance, mais celles-ci couvrent les
+
+303
+00:16:08,844 --> 00:16:10,352
+points importants du sujet.
+
+304
+00:16:10,352 --> 00:16:13,550
+Après chaque question, mettez en pause et répondez à voix haute.
+
+305
+00:16:14,350 --> 00:16:15,234
+Question 1.
+
+306
+00:16:15,234 --> 00:16:18,820
+Pourquoi une ligne par article, et pas une ligne par commande ?
+
+307
+00:16:22,050 --> 00:16:26,524
+Parce qu'une commande peut contenir plusieurs produits et plusieurs vendeurs.
+
+308
+00:16:26,524 --> 00:16:30,997
+Avec une ligne par commande, on perd le détail nécessaire pour les ventes par
+
+309
+00:16:30,997 --> 00:16:32,668
+catégorie et par vendeur.
+
+310
+00:16:32,668 --> 00:16:36,117
+L'inconvénient, c'est que la note et le délai se répètent.
+
+311
+00:16:36,117 --> 00:16:38,327
+On le règle avec la vue v_commande.
+
+312
+00:16:39,150 --> 00:16:39,986
+Question 2.
+
+313
+00:16:39,986 --> 00:16:43,283
+Comment gérez-vous plusieurs dates avec une seule dimension ?
+
+314
+00:16:46,550 --> 00:16:48,889
+C'est une dimension à rôles multiples.
+
+315
+00:16:48,889 --> 00:16:51,441
+Il y a une seule table physique, dim_date.
+
+316
+00:16:51,441 --> 00:16:56,225
+La table de faits contient quatre clés vers elle : achat, livraison, date estimée et
+
+317
+00:16:56,225 --> 00:16:56,810
+avis.
+
+318
+00:16:56,810 --> 00:17:00,052
+En SQL, quatre vues donnent un nom clair à chaque rôle.
+
+319
+00:17:00,950 --> 00:17:01,861
+Question 3.
+
+320
+00:17:01,861 --> 00:17:04,166
+À quoi sert une clé de substitution ?
+
+321
+00:17:07,450 --> 00:17:09,690
+C'est un numéro créé par l'entrepôt.
+
+322
+00:17:09,690 --> 00:17:13,904
+Il ne dépend pas des identifiants du système source, qui peuvent changer.
+
+323
+00:17:13,904 --> 00:17:16,198
+Il est plus compact qu'un long texte.
+
+324
+00:17:16,198 --> 00:17:20,732
+Et il permet de créer une ligne spéciale, moins un, pour les valeurs inconnues.
+
+325
+00:17:21,550 --> 00:17:22,459
+Question 4.
+
+326
+00:17:22,459 --> 00:17:24,650
+Comment identifiez-vous un client ?
+
+327
+00:17:27,850 --> 00:17:29,473
+Avec customer_unique_id.
+
+328
+00:17:29,473 --> 00:17:32,286
+Le champ customer_id change à chaque commande.
+
+329
+00:17:32,286 --> 00:17:36,992
+Si on l'utilisait, chaque client semblerait n'acheter qu'une seule fois, et on ne
+
+330
+00:17:36,992 --> 00:17:39,102
+pourrait pas mesurer la fidélité.
+
+331
+00:17:39,102 --> 00:17:43,916
+Et si un client déménage, l'adresse de chaque commande est conservée grâce à la clé
+
+332
+00:17:43,916 --> 00:17:44,998
+de géographie.
+
+333
+00:17:45,850 --> 00:17:46,691
+Question 5.
+
+334
+00:17:46,691 --> 00:17:50,053
+Quelles mesures sont additives, et lesquelles ne le sont pas ?
+
+335
+00:17:53,350 --> 00:17:57,885
+Le prix, les frais de port et les paiements sont additifs : on peut les additionner
+
+336
+00:17:57,885 --> 00:17:59,108
+sur tous les axes.
+
+337
+00:17:59,108 --> 00:18:02,421
+Le délai, le retard, la note et les taux sont non additifs.
+
+338
+00:18:02,421 --> 00:18:06,956
+Une mesure semi-additive serait un stock ou un solde, qu'on ne peut pas additionner
+
+339
+00:18:06,956 --> 00:18:07,975
+dans le temps.
+
+340
+00:18:07,975 --> 00:18:09,453
+Olist n'en fournit pas.
+
+341
+00:18:10,350 --> 00:18:11,199
+Question 6.
+
+342
+00:18:11,199 --> 00:18:14,297
+Pourquoi les paiements sont-ils dans une table séparée ?
+
+343
+00:18:17,550 --> 00:18:19,539
+Parce que leur grain est différent.
+
+344
+00:18:19,539 --> 00:18:22,742
+Imaginez une commande avec trois articles et deux paiements.
+
+345
+00:18:22,742 --> 00:18:27,109
+Si on joint directement les deux tables, on obtient six lignes, et les montants sont
+
+346
+00:18:27,109 --> 00:18:28,516
+comptés plusieurs fois.
+
+347
+00:18:28,516 --> 00:18:31,621
+Avec deux tables de faits séparées, le problème disparaît.
+
+348
+00:18:32,450 --> 00:18:33,608
+Question 7.
+
+349
+00:18:33,608 --> 00:18:37,489
+Quelle est la différence entre src, staging et dw ?
+
+350
+00:18:40,750 --> 00:18:45,130
+src garde une copie brute, pour pouvoir revenir à l'origine. staging sert à
+
+351
+00:18:45,130 --> 00:18:49,564
+convertir, contrôler et nettoyer. dw contient seulement les données propres,
+
+352
+00:18:49,564 --> 00:18:51,295
+organisées pour l'analyse.
+
+353
+00:18:51,295 --> 00:18:54,810
+Si une erreur apparaît, on sait à quelle étape la chercher.
+
+354
+00:18:55,650 --> 00:18:56,471
+Question 8.
+
+355
+00:18:56,471 --> 00:18:58,936
+Comment prouvez-vous que rien n'a été perdu ?
+
+356
+00:19:02,150 --> 00:19:05,703
+Par deux contrôles, écrits à la fin du fichier etl.sql.
+
+357
+00:19:05,703 --> 00:19:10,828
+D'abord, pour chaque fichier, les lignes lues sont égales aux lignes chargées plus
+
+358
+00:19:10,828 --> 00:19:12,342
+les lignes rejetées.
+
+359
+00:19:12,342 --> 00:19:17,292
+Ensuite, le chiffre d'affaires est identique dans la source et dans l'entrepôt.
+
+360
+00:19:17,292 --> 00:19:19,913
+Si un contrôle échoue, tout est annulé.
+
+361
+00:19:20,750 --> 00:19:21,645
+Question 9.
+
+362
+00:19:21,645 --> 00:19:24,697
+Pourquoi garder le dernier avis, et pas la moyenne ?
+
+363
+00:19:27,950 --> 00:19:31,297
+Parce que le dernier avis est l'opinion finale du client.
+
+364
+00:19:31,297 --> 00:19:35,175
+Une moyenne pourrait donner 2,5, une note que personne n'a choisie.
+
+365
+00:19:35,175 --> 00:19:39,850
+Les 551 avis plus anciens ne sont pas effacés : ils sont dans la table des rejets.
+
+366
+00:19:40,750 --> 00:19:41,765
+Question 10.
+
+367
+00:19:41,765 --> 00:19:43,626
+Aucun article n'est rejeté.
+
+368
+00:19:43,626 --> 00:19:46,276
+Votre contrôle fonctionne-t-il vraiment ?
+
+369
+00:19:49,550 --> 00:19:50,100
+Oui.
+
+370
+00:19:50,100 --> 00:19:53,953
+Le mécanisme a été testé avec six lignes volontairement fausses.
+
+371
+00:19:53,953 --> 00:19:58,742
+Les six ont été rejetées avec le bon motif, et les totaux sont restés équilibrés.
+
+372
+00:19:58,742 --> 00:20:02,319
+Dans les vraies données, tous les articles étaient valides.
+
+373
+00:20:02,319 --> 00:20:05,897
+En revanche, 775 commandes sans article sont bien rejetées.
+
+374
+00:20:06,750 --> 00:20:07,548
+Question 11.
+
+375
+00:20:07,548 --> 00:20:10,210
+Que faites-vous des commandes sans date de livraison ?
+
+376
+00:20:13,450 --> 00:20:16,878
+On les garde, car elles comptent dans le chiffre d'affaires.
+
+377
+00:20:16,878 --> 00:20:20,151
+Leur clé de date vaut moins un, et leur délai reste vide.
+
+378
+00:20:20,151 --> 00:20:22,852
+Elles sont donc exclues des calculs de retard.
+
+379
+00:20:22,852 --> 00:20:27,475
+Dans le script, il faut un LEFT JOIN : une jointure simple supprimerait ces lignes.
+
+380
+00:20:28,350 --> 00:20:29,296
+Question 12.
+
+381
+00:20:29,296 --> 00:20:31,450
+Comment définissez-vous un retard ?
+
+382
+00:20:34,650 --> 00:20:39,283
+Une commande est en retard si son jour de livraison est après le jour promis.
+
+383
+00:20:39,283 --> 00:20:41,795
+La date promise n'a pas d'heure réelle.
+
+384
+00:20:41,795 --> 00:20:45,535
+Une livraison le jour promis, même le soir, est donc à temps.
+
+385
+00:20:45,535 --> 00:20:50,056
+Avec une comparaison à l'heure près, on trouverait 8,1 %, au lieu de 6,8 %.
+
+386
+00:20:50,950 --> 00:20:51,897
+Question 13.
+
+387
+00:20:51,897 --> 00:20:54,421
+Le retard cause-t-il les mauvaises notes ?
+
+388
+00:20:57,650 --> 00:21:00,283
+Les données montrent une association très forte.
+
+389
+00:21:00,283 --> 00:21:03,354
+La part de mécontents augmente à chaque palier de retard.
+
+390
+00:21:03,354 --> 00:21:07,596
+Mais ce n'est pas une expérience contrôlée, donc on ne peut pas prouver la cause.
+
+391
+00:21:07,596 --> 00:21:10,862
+D'autres facteurs peuvent jouer, comme la qualité du produit.
+
+392
+00:21:11,750 --> 00:21:12,724
+Question 14.
+
+393
+00:21:12,724 --> 00:21:14,617
+Le Nord-Est a les pires taux.
+
+394
+00:21:14,617 --> 00:21:16,510
+Pourquoi agir d'abord à Rio ?
+
+395
+00:21:19,750 --> 00:21:22,615
+Parce qu'il faut regarder le taux et le volume.
+
+396
+00:21:22,615 --> 00:21:27,264
+Les cinq États les plus mal servis ont des taux élevés, mais seulement 7,7 % des
+
+397
+00:21:27,264 --> 00:21:28,453
+retards du pays.
+
+398
+00:21:28,453 --> 00:21:30,129
+Rio en représente 22,9 %.
+
+399
+00:21:30,129 --> 00:21:33,372
+Une action à Rio touche donc beaucoup plus de clients.
+
+400
+00:21:33,372 --> 00:21:36,561
+Cela ne veut pas dire qu'il faut oublier le Nord-Est.
+
+401
+00:21:37,450 --> 00:21:38,308
+Question 15.
+
+402
+00:21:38,308 --> 00:21:41,502
+Votre chiffre d'affaires contient-il les commandes annulées ?
+
+403
+00:21:44,750 --> 00:21:45,324
+Oui.
+
+404
+00:21:45,324 --> 00:21:50,201
+C'est un chiffre d'affaires brut : la somme des prix de tous les articles, hors
+
+405
+00:21:50,201 --> 00:21:51,349
+frais de port.
+
+406
+00:21:51,349 --> 00:21:55,308
+Il doit être égal au fichier source, comme le sujet le demande.
+
+407
+00:21:55,308 --> 00:21:58,120
+Les commandes annulées ne pèsent que 0,7 %.
+
+408
+00:21:58,120 --> 00:22:03,112
+En gardant seulement les commandes livrées, la hausse serait de 141 %, au lieu de
+
+409
+00:22:03,112 --> 00:22:03,800
+137 %.
+
+410
+00:22:03,800 --> 00:22:05,636
+La conclusion est la même.
+
+411
+00:22:06,450 --> 00:22:07,314
+Question 16.
+
+412
+00:22:07,314 --> 00:22:09,666
+Pourquoi ne pas faire la moyenne des taux ?
+
+413
+00:22:12,950 --> 00:22:16,223
+Parce que tous les groupes n'ont pas la même taille.
+
+414
+00:22:16,223 --> 00:22:19,608
+Alagoas a 397 livraisons, sur plus de 96 000 au total.
+
+415
+00:22:19,608 --> 00:22:24,010
+Dans une moyenne simple des taux, il aurait le même poids que São Paulo.
+
+416
+00:22:24,010 --> 00:22:28,693
+On additionne donc les retards, on additionne les livraisons, puis on divise.
+
+417
+00:22:29,550 --> 00:22:30,453
+Question 17.
+
+418
+00:22:30,453 --> 00:22:33,010
+D'où viennent les cibles du tableau de bord ?
+
+419
+00:22:36,250 --> 00:22:40,512
+Le sujet demande des cibles, mais ne donne pas de valeurs.
+
+420
+00:22:40,512 --> 00:22:46,373
+Ce sont donc des hypothèses : 0,9 million de R$ par mois, un panier de 140 R$, 5 %
+
+421
+00:22:46,373 --> 00:22:49,503
+de retard au maximum, et une note de 4,2.
+
+422
+00:22:49,503 --> 00:22:53,166
+Dans la réalité, c'est la direction qui les fixe.
+
+423
+00:22:54,050 --> 00:22:55,026
+Question 18.
+
+424
+00:22:55,026 --> 00:22:58,497
+Pourquoi découper les données par date, et pas au hasard ?
+
+425
+00:23:01,750 --> 00:23:05,044
+Parce qu'en réalité, on prédit l'avenir à partir du passé.
+
+426
+00:23:05,044 --> 00:23:09,522
+Avec un découpage au hasard, le modèle apprendrait sur des commandes du même mois
+
+427
+00:23:09,522 --> 00:23:10,809
+que celles du test.
+
+428
+00:23:10,809 --> 00:23:15,287
+Il connaîtrait déjà une partie de la période, et son score serait trop optimiste.
+
+429
+00:23:16,150 --> 00:23:17,169
+Question 19.
+
+430
+00:23:17,169 --> 00:23:20,056
+Apprentissage plus test ne font pas le total.
+
+431
+00:23:20,056 --> 00:23:22,094
+Où sont les autres commandes ?
+
+432
+00:23:25,350 --> 00:23:27,126
+Il manque 2 040 commandes.
+
+433
+00:23:27,126 --> 00:23:31,734
+Elles ont été achetées avant le 27 mai 2018, mais leur avis est arrivé après.
+
+434
+00:23:31,734 --> 00:23:35,010
+À cette date, on ne connaissait pas encore leur note.
+
+435
+00:23:35,010 --> 00:23:37,563
+On les exclut donc, pour rester honnête.
+
+436
+00:23:37,563 --> 00:23:42,171
+Et il y a 19 264 scores, car on note aussi 84 commandes livrées qui n'ont pas
+
+437
+00:23:42,171 --> 00:23:42,893
+d'avis.
+
+438
+00:23:43,750 --> 00:23:44,667
+Question 20.
+
+439
+00:23:44,667 --> 00:23:47,314
+Pourquoi l'exactitude est-elle trompeuse ici ?
+
+440
+00:23:50,550 --> 00:23:53,584
+Parce que les classes sont déséquilibrées.
+
+441
+00:23:53,584 --> 00:23:57,629
+Dans la période de test, 90,3 % des clients sont contents.
+
+442
+00:23:57,629 --> 00:24:03,318
+Un modèle qui répond toujours content obtient donc 90,3 % d'exactitude, sans trouver
+
+443
+00:24:03,318 --> 00:24:04,834
+un seul mécontent.
+
+444
+00:24:04,834 --> 00:24:06,162
+Il est inutile.
+
+445
+00:24:06,162 --> 00:24:09,765
+On regarde plutôt la précision, le rappel et le F1.
+
+446
+00:24:10,650 --> 00:24:11,698
+Question 21.
+
+447
+00:24:11,698 --> 00:24:15,073
+Quelle est la différence entre précision et rappel ?
+
+448
+00:24:18,350 --> 00:24:23,087
+La précision demande : parmi les clients signalés, combien sont vraiment mécontents
+
+449
+00:24:23,087 --> 00:24:23,459
+?
+
+450
+00:24:23,459 --> 00:24:24,843
+Ici, quatre sur dix.
+
+451
+00:24:24,843 --> 00:24:29,047
+Le rappel demande : parmi tous les mécontents, combien en a-t-on trouvé ?
+
+452
+00:24:29,047 --> 00:24:30,750
+Ici, environ un sur trois.
+
+453
+00:24:30,750 --> 00:24:35,487
+Pour le service client, le rappel compte le plus, car un mécontent oublié laisse un
+
+454
+00:24:35,487 --> 00:24:36,498
+mauvais avis.
+
+455
+00:24:36,498 --> 00:24:39,585
+Mais il faut aussi pouvoir gérer le nombre d'appels.
+
+456
+00:24:40,450 --> 00:24:41,468
+Question 22.
+
+457
+00:24:41,468 --> 00:24:44,407
+Votre modèle manque deux mécontents sur trois.
+
+458
+00:24:44,407 --> 00:24:45,651
+À quoi sert-il ?
+
+459
+00:24:48,950 --> 00:24:51,076
+Il sert à établir des priorités.
+
+460
+00:24:51,076 --> 00:24:54,322
+Le service client ne peut pas appeler tout le monde.
+
+461
+00:24:54,322 --> 00:24:58,966
+S'il appelle les 2 % de commandes les plus risquées, 63 % de ces clients sont
+
+462
+00:24:58,966 --> 00:25:01,820
+vraiment mécontents, contre 9,7 % en moyenne.
+
+463
+00:25:01,820 --> 00:25:06,632
+Le modèle fait aussi mieux que la règle simple, qui regarde seulement le retard.
+
+464
+00:25:07,450 --> 00:25:08,337
+Question 23.
+
+465
+00:25:08,337 --> 00:25:10,654
+Comment évitez-vous la fuite de données ?
+
+466
+00:25:13,950 --> 00:25:19,007
+Le modèle utilise seulement ce qui est connu à la livraison : délai, retard, prix,
+
+467
+00:25:19,007 --> 00:25:21,478
+nombre d'articles, et ainsi de suite.
+
+468
+00:25:21,478 --> 00:25:24,523
+La note sert uniquement de réponse à apprendre.
+
+469
+00:25:24,523 --> 00:25:26,937
+Le commentaire n'est jamais utilisé.
+
+470
+00:25:26,937 --> 00:25:31,879
+Et le seuil de décision, environ 0,60, est choisi sur une tranche de validation,
+
+471
+00:25:31,879 --> 00:25:33,315
+jamais sur le test.
+
+472
+00:25:34,150 --> 00:25:35,106
+Question 24.
+
+473
+00:25:35,106 --> 00:25:38,132
+Reste-t-il une fuite de données dans votre modèle ?
+
+474
+00:25:41,350 --> 00:25:44,277
+Oui, une petite, et il faut la reconnaître.
+
+475
+00:25:44,277 --> 00:25:49,235
+Quatre-vingts commandes d'apprentissage ont été livrées après le 27 mai 2018.
+
+476
+00:25:49,235 --> 00:25:52,878
+Leur retard n'était donc pas encore connu à cette date.
+
+477
+00:25:52,878 --> 00:25:57,776
+Le calcul a été refait sans elles, avec le même correctif sur la validation.
+
+478
+00:25:57,776 --> 00:25:59,270
+Le F1 reste à 0,35.
+
+479
+00:25:59,270 --> 00:26:04,466
+Mais le seuil change, donc la précision monte à 0,45 et le rappel descend à 0,29.
+
+480
+00:26:04,466 --> 00:26:06,915
+Le rapport le dit dans ses limites.
+
+481
+00:26:07,750 --> 00:26:08,717
+Question 25.
+
+482
+00:26:08,717 --> 00:26:12,046
+Le retard est-il la cause principale du mécontentement ?
+
+483
+00:26:15,250 --> 00:26:18,589
+C'est le premier facteur, pour l'arbre comme pour la forêt.
+
+484
+00:26:18,589 --> 00:26:21,466
+Mais 67,5 % des mécontents ont été livrés à temps.
+
+485
+00:26:21,466 --> 00:26:25,936
+D'autres raisons existent donc, sans doute la qualité du produit ou une erreur de
+
+486
+00:26:25,936 --> 00:26:28,813
+commande, mais elles ne sont pas dans les données.
+
+487
+00:26:28,813 --> 00:26:32,050
+Et une variable importante n'est pas forcément une cause.
+
+488
+00:26:32,850 --> 00:26:33,776
+Question 26.
+
+489
+00:26:33,776 --> 00:26:37,378
+Quelles sont les limites du projet, et que feriez-vous ensuite ?
+
+490
+00:26:40,650 --> 00:26:42,025
+Il y a trois limites.
+
+491
+00:26:42,025 --> 00:26:46,557
+Les données s'arrêtent en 2018, et une seule période montre de forts retards à Rio.
+
+492
+00:26:46,557 --> 00:26:48,085
+Le modèle reste modeste.
+
+493
+00:26:48,085 --> 00:26:52,413
+Et pour beaucoup de commandes en retard, l'enquête part avant le colis, donc un
+
+494
+00:26:52,413 --> 00:26:55,061
+score calculé à la livraison arrive trop tard.
+
+495
+00:26:55,061 --> 00:26:58,982
+La suite logique serait d'alerter dès que la date promise est dépassée.
+
+496
+00:26:59,850 --> 00:27:00,818
+Question 27.
+
+497
+00:27:00,818 --> 00:27:03,774
+Avez-vous utilisé une intelligence artificielle ?
+
+498
+00:27:07,050 --> 00:27:08,544
+Répondez honnêtement.
+
+499
+00:27:08,544 --> 00:27:12,472
+L'IA a écrit une grande partie du code, du rapport et des slides.
+
+500
+00:27:12,472 --> 00:27:17,120
+Dites-le, puis expliquez ce que vous avez vous-mêmes relu, vérifié et compris.
+
+501
+00:27:17,120 --> 00:27:21,712
+Et avant la soutenance, regardez les règles de votre professeur sur ce sujet.
+
+502
+00:27:21,712 --> 00:27:26,415
+Le meilleur moyen de convaincre est de savoir expliquer n'importe quelle ligne.
+
+503
+00:27:29,250 --> 00:27:31,273
+Et si vous ne savez pas répondre ?
+
+504
+00:27:31,273 --> 00:27:33,195
+D'abord, reformulez la question.
+
+505
+00:27:33,195 --> 00:27:35,218
+Cela vous donne quelques secondes.
+
+506
+00:27:36,050 --> 00:27:39,905
+Ensuite, dites ce que vous savez, sans jamais inventer un chiffre.
+
+507
+00:27:40,750 --> 00:27:44,867
+Enfin, dites comment vous le vérifieriez, par exemple avec une requête sur
+
+508
+00:27:44,867 --> 00:27:45,742
+l'entrepôt.
+
+509
+00:27:46,550 --> 00:27:50,966
+Avant le jour de la soutenance, ouvrez le tableau de bord et testez les filtres.
+
+510
+00:27:50,966 --> 00:27:55,484
+Sur la page Clients à risque, choisissez Alagoas : vous devez voir six commandes à
+
+511
+00:27:55,484 --> 00:27:57,127
+risque, sur soixante-cinq.
+
+512
+00:27:57,950 --> 00:28:00,777
+Répétez au moins deux fois, avec un chronomètre.
+
+513
+00:28:00,777 --> 00:28:04,127
+Puis échangez vos parties, pour que chacun connaisse tout.
+
+514
+00:28:04,950 --> 00:28:09,513
+Et gardez une copie des slides en PDF, au cas où PowerPoint poserait problème.
+
+515
+00:28:10,350 --> 00:28:13,915
+Pour finir, voici les chiffres à retenir.
+
+516
+00:28:13,915 --> 00:28:16,722
+13,59 millions de R$ de ventes.
+
+517
+00:28:16,722 --> 00:28:18,694
+137 % de croissance.
+
+518
+00:28:18,694 --> 00:28:20,439
+6,8 % de retards.
+
+519
+00:28:20,439 --> 00:28:24,990
+Et une note qui passe de 4,29 à 2,27 en cas de retard.
+
+520
+00:28:25,850 --> 00:28:30,779
+À Rio, 26 % de retards pendant les cinq mois difficiles, contre 4 % le reste du
+
+521
+00:28:30,779 --> 00:28:31,475
+temps.
+
+522
+00:28:31,475 --> 00:28:33,389
+Sept vendeurs à surveiller.
+
+523
+00:28:33,389 --> 00:28:37,100
+Et 63 % de mécontents parmi les clients les plus à risque.
+
+524
+00:28:37,950 --> 00:28:40,074
+Vous avez maintenant tout ce qu'il faut.
+
+525
+00:28:40,074 --> 00:28:42,983
+Revoyez les questions demain, sans regarder les réponses.
+
+526
+00:28:42,983 --> 00:28:46,399
+Si vous pouvez les expliquer avec vos propres mots, vous êtes prêts.
+
+527
+00:28:46,399 --> 00:28:47,877
+Bonne chance à vous deux !
+
